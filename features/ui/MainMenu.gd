@@ -109,6 +109,8 @@ func _build_level_cards() -> void:
 	_level_card("Zoo (Test)", "res://features/game/Game.tscn", "res://features/player/PlayerModel.tscn", Color(0.25, 0.6, 0.45), false)
 	_level_card("Woodland", "res://features/game/world/woodland.tscn", "res://features/dart/dart.glb", Color(0.28, 0.5, 0.35), false)
 	_level_card("Volcano", "res://features/game/world/volcano.tscn", "res://features/rockform/rockform.glb", Color(0.4, 0.25, 0.2), false)
+	_level_card("Jungle / Mountain (TBD)", "", "res://features/gecko/gecko.glb", Color(0.22, 0.42, 0.28), true)
+	_level_card("Snowcap / Iceberg (TBD)", "", "res://features/penguin/penguin.glb", Color(0.32, 0.38, 0.55), true)
 
 func _level_card(title: String, scene_path: String, model_path: String, color: Color, disabled: bool) -> void:
 	var panel := PanelContainer.new()
