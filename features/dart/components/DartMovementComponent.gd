@@ -192,6 +192,20 @@ func set_hover_multiplier(mult: float, duration: float = 2.5) -> void:
 	hover_mult_timer = max(duration, 0.0)
 	hover_time = hover_time_base * hover_multiplier
 
+func add_horizontal_boost(strength: float = 7.5) -> void:
+	var use_cam: Camera3D = cam_override if cam_override != null else cam
+	var dir: Vector3
+	if use_cam != null:
+		dir = -use_cam.global_transform.basis.z
+	else:
+		dir = -body.global_transform.basis.z
+	dir.y = 0.0
+	if dir.length() == 0.0:
+		return
+	dir = dir.normalized()
+	body.velocity.x += dir.x * strength
+	body.velocity.z += dir.z * strength
+
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):
 		return get_node_or_null(model_root_path) as Node3D
