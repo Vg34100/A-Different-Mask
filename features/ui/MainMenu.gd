@@ -4,11 +4,33 @@ extends Control
 @onready var level_panel: Control = $Root/LevelPanel
 @onready var info_panel: Control = $Root/InfoPanel
 
-@onready var info_text: RichTextLabel = $Root/InfoPanel/Margin/VBox/InfoText
+@onready var title_label: Label = $Root/MainPanel/Center/VBox/Title
+@onready var subtitle_label: Label = $Root/MainPanel/Center/VBox/Subtitle
+
+@onready var load_button: Button = $Root/MainPanel/Center/VBox/Buttons/LoadButton
+@onready var info_button: Button = $Root/MainPanel/Center/VBox/Buttons/InfoButton
+@onready var exit_button: Button = $Root/MainPanel/Center/VBox/Buttons/ExitButton
+
+@onready var level_cards: HBoxContainer = $Root/LevelPanel/Center/VBox/LevelCards
+@onready var back_levels: Button = $Root/LevelPanel/Center/VBox/BackButton
+
+@onready var info_cards: HBoxContainer = $Root/InfoPanel/Center/VBox/InfoCards
+@onready var info_text: RichTextLabel = $Root/InfoPanel/Center/VBox/InfoText
+@onready var back_info: Button = $Root/InfoPanel/Center/VBox/BackButton
+
+var rotators: Array = []
 
 func _ready() -> void:
 	_show_main()
+	_apply_styles()
+	_build_level_cards()
+	_build_info_cards()
 	info_text.text = _build_info_text()
+
+func _process(delta: float) -> void:
+	for r in rotators:
+		if r is Node3D:
+			(r as Node3D).rotation.y += delta * 0.6
 
 func _on_load_pressed() -> void:
 	_show_levels()
@@ -25,12 +47,6 @@ func _on_back_from_levels() -> void:
 func _on_back_from_info() -> void:
 	_show_main()
 
-func _on_play_zoo() -> void:
-	get_tree().change_scene_to_file("res://features/game/Game.tscn")
-
-func _on_play_woodland() -> void:
-	get_tree().change_scene_to_file("res://features/game/world/woodland.tscn")
-
 func _show_main() -> void:
 	main_panel.visible = true
 	level_panel.visible = false
@@ -46,6 +62,164 @@ func _show_info() -> void:
 	level_panel.visible = false
 	info_panel.visible = true
 
+func _apply_styles() -> void:
+	title_label.add_theme_font_size_override("font_size", 52)
+	title_label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.86))
+	subtitle_label.add_theme_font_size_override("font_size", 16)
+	subtitle_label.add_theme_color_override("font_color", Color(0.78, 0.74, 0.68))
+
+	_style_button(load_button, Color(0.25, 0.6, 0.45))
+	_style_button(info_button, Color(0.35, 0.4, 0.55))
+	_style_button(exit_button, Color(0.55, 0.3, 0.32))
+
+	_style_button(back_levels, Color(0.25, 0.6, 0.45))
+	_style_button(back_info, Color(0.25, 0.6, 0.45))
+
+	info_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.86))
+
+func _style_button(btn: Button, color: Color) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.corner_radius_top_left = 8
+	sb.corner_radius_top_right = 8
+	sb.corner_radius_bottom_left = 8
+	sb.corner_radius_bottom_right = 8
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	btn.add_theme_stylebox_override("normal", sb)
+	var sb_hover := sb.duplicate()
+	sb_hover.bg_color = color.lightened(0.15)
+	btn.add_theme_stylebox_override("hover", sb_hover)
+	var sb_pressed := sb.duplicate()
+	sb_pressed.bg_color = color.darkened(0.1)
+	btn.add_theme_stylebox_override("pressed", sb_pressed)
+	btn.add_theme_color_override("font_color", Color(0.95, 0.95, 0.95))
+	btn.add_theme_font_size_override("font_size", 18)
+	btn.custom_minimum_size = Vector2(260, 48)
+	btn.focus_mode = Control.FOCUS_NONE
+
+func _build_level_cards() -> void:
+	_level_card("Zoo (Test)", "res://features/game/Game.tscn", "res://features/player/PlayerModel.tscn", Color(0.25, 0.6, 0.45), false)
+	_level_card("Woodland", "res://features/game/world/woodland.tscn", "res://features/dart/dartmask.glb", Color(0.28, 0.5, 0.35), false)
+	_level_card("Volcano", "", "res://features/rockform/rockformmask.glb", Color(0.4, 0.25, 0.2), true)
+
+func _level_card(title: String, scene_path: String, model_path: String, color: Color, disabled: bool) -> void:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(240, 340)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color.darkened(0.15)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 10
+	sb.corner_radius_bottom_left = 10
+	sb.corner_radius_bottom_right = 10
+	panel.add_theme_stylebox_override("panel", sb)
+
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(v)
+
+	var label := Label.new()
+	label.text = title
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.86))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(label)
+
+	var vp := _make_viewport_card(model_path)
+	v.add_child(vp)
+
+	var btn := Button.new()
+	btn.text = "Select" if not disabled else "Coming Soon"
+	btn.disabled = disabled
+	_style_button(btn, color)
+	v.add_child(btn)
+	if not disabled:
+		btn.pressed.connect(func(): get_tree().change_scene_to_file(scene_path))
+
+	level_cards.add_child(panel)
+
+func _build_info_cards() -> void:
+	_info_card("The Player", "Base form", "Punch, jump, revert", "res://features/player/PlayerModel.tscn")
+	_info_card("Dart Mask", "Transforms into Dart", "Hover, boost, shoot", "res://features/dart/dartmask.glb")
+	_info_card("Rock Mask", "Transforms into Rockform", "Roll, ground pound", "res://features/rockform/rockformmask.glb")
+
+func _info_card(title: String, subtitle: String, abilities: String, model_path: String) -> void:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(260, 360)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.18, 0.2, 0.2)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 10
+	sb.corner_radius_bottom_left = 10
+	sb.corner_radius_bottom_right = 10
+	panel.add_theme_stylebox_override("panel", sb)
+
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(v)
+
+	var vp := _make_viewport_card(model_path)
+	v.add_child(vp)
+
+	var t := Label.new()
+	t.text = title
+	t.add_theme_font_size_override("font_size", 18)
+	t.add_theme_color_override("font_color", Color(0.95, 0.92, 0.86))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+
+	var s := Label.new()
+	s.text = subtitle
+	s.add_theme_font_size_override("font_size", 12)
+	s.add_theme_color_override("font_color", Color(0.72, 0.7, 0.66))
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(s)
+
+	var a := Label.new()
+	a.text = abilities
+	a.add_theme_font_size_override("font_size", 12)
+	a.add_theme_color_override("font_color", Color(0.86, 0.84, 0.8))
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(a)
+
+	info_cards.add_child(panel)
+
+func _make_viewport_card(model_path: String) -> SubViewportContainer:
+	var svc := SubViewportContainer.new()
+	svc.custom_minimum_size = Vector2(220, 200)
+	svc.stretch = true
+	var vp := SubViewport.new()
+	vp.size = Vector2i(220, 200)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	svc.add_child(vp)
+
+	var root := Node3D.new()
+	vp.add_child(root)
+
+	var light := DirectionalLight3D.new()
+	light.light_energy = 1.6
+	light.rotation_degrees = Vector3(-50, 30, 0)
+	root.add_child(light)
+
+	var cam := Camera3D.new()
+	cam.position = Vector3(0, 1.0, 3.2)
+	cam.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	root.add_child(cam)
+
+	var scene := load(model_path)
+	if scene is PackedScene:
+		var inst := (scene as PackedScene).instantiate()
+		if inst is Node3D:
+			root.add_child(inst)
+			(inst as Node3D).position = Vector3(0, 0, 0)
+			rotators.append(inst)
+
+	return svc
+
 func _build_info_text() -> String:
 	return """
 PLAYER
@@ -53,19 +227,14 @@ PLAYER
 - Punch (Ability Shoot)
 - Revert to player (Q)
 
-DART
-- Hover (charge + glide)
-- Shoot dart (Ability Shoot)
-- Boost lift (Ability Charge)
+MASKS
+- Masks transform you when collected
+- Dart Mask: hover, boost, shoot
+- Rock Mask: roll, ground pound
 
-ROCKFORM
-- Roll (Ability Charge)
-- Ground Pound (Ability Shoot)
-- Heavy movement, low jump
-
-WOODLAND MECHANICS
-- Wind Columns: refresh hover and lift
-- Seed Switches: toggle blockers
-- Seed Pods: spawn temporary platforms
-- Leaf Rings: boost travel
+WOODLAND
+- Wind columns lift and refresh hover
+- Seed switches toggle blockers
+- Seed pods spawn temporary platforms
+- Leaf rings boost travel
 """.strip_edges()

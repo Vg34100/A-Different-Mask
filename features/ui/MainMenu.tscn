@@ -8,108 +8,112 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_menu")
 
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.1, 0.11, 1)
+
+[node name="BgGlow" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.12, 0.14, 0.12, 0.35)
+
 [node name="Root" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="MainPanel" type="Panel" parent="Root"]
+[node name="MainPanel" type="Control" parent="Root"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Margin" type="MarginContainer" parent="Root/MainPanel"]
+[node name="Center" type="CenterContainer" parent="Root/MainPanel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 80.0
-margin_top = 60.0
-margin_right = -80.0
-margin_bottom = -60.0
 
-[node name="VBox" type="VBoxContainer" parent="Root/MainPanel/Margin"]
-size_flags_horizontal = 3
-size_flags_vertical = 3
+[node name="VBox" type="VBoxContainer" parent="Root/MainPanel/Center"]
+alignment = 1
 
-[node name="Title" type="Label" parent="Root/MainPanel/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/MainPanel/Center/VBox"]
 text = "A Different Mask"
+horizontal_alignment = 1
 
-[node name="LoadButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
+[node name="Subtitle" type="Label" parent="Root/MainPanel/Center/VBox"]
+text = "Choose a path, change a form"
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Root/MainPanel/Center/VBox"]
+separation = 10
+alignment = 1
+
+[node name="LoadButton" type="Button" parent="Root/MainPanel/Center/VBox/Buttons"]
 text = "Load Level"
 
-[node name="InfoButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
+[node name="InfoButton" type="Button" parent="Root/MainPanel/Center/VBox/Buttons"]
 text = "Info"
 
-[node name="ExitButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
+[node name="ExitButton" type="Button" parent="Root/MainPanel/Center/VBox/Buttons"]
 text = "Exit"
 
-[node name="LevelPanel" type="Panel" parent="Root"]
+[node name="LevelPanel" type="Control" parent="Root"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
 
-[node name="Margin" type="MarginContainer" parent="Root/LevelPanel"]
+[node name="Center" type="CenterContainer" parent="Root/LevelPanel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 80.0
-margin_top = 60.0
-margin_right = -80.0
-margin_bottom = -60.0
 
-[node name="VBox" type="VBoxContainer" parent="Root/LevelPanel/Margin"]
-size_flags_horizontal = 3
-size_flags_vertical = 3
+[node name="VBox" type="VBoxContainer" parent="Root/LevelPanel/Center"]
+alignment = 1
+separation = 12
 
-[node name="LevelTitle" type="Label" parent="Root/LevelPanel/Margin/VBox"]
+[node name="LevelTitle" type="Label" parent="Root/LevelPanel/Center/VBox"]
 text = "Select Level"
+horizontal_alignment = 1
 
-[node name="ZooButton" type="Button" parent="Root/LevelPanel/Margin/VBox"]
-text = "Zoo (Test)"
+[node name="LevelCards" type="HBoxContainer" parent="Root/LevelPanel/Center/VBox"]
+separation = 16
 
-[node name="WoodlandButton" type="Button" parent="Root/LevelPanel/Margin/VBox"]
-text = "Woodland"
-
-[node name="VolcanoButton" type="Button" parent="Root/LevelPanel/Margin/VBox"]
-text = "Volcano (Coming Soon)"
-disabled = true
-
-[node name="BackButton" type="Button" parent="Root/LevelPanel/Margin/VBox"]
+[node name="BackButton" type="Button" parent="Root/LevelPanel/Center/VBox"]
 text = "Back"
 
-[node name="InfoPanel" type="Panel" parent="Root"]
+[node name="InfoPanel" type="Control" parent="Root"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
 
-[node name="Margin" type="MarginContainer" parent="Root/InfoPanel"]
+[node name="Center" type="CenterContainer" parent="Root/InfoPanel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = 80.0
-margin_top = 60.0
-margin_right = -80.0
-margin_bottom = -60.0
 
-[node name="VBox" type="VBoxContainer" parent="Root/InfoPanel/Margin"]
-size_flags_horizontal = 3
-size_flags_vertical = 3
+[node name="VBox" type="VBoxContainer" parent="Root/InfoPanel/Center"]
+alignment = 1
+separation = 12
 
-[node name="InfoTitle" type="Label" parent="Root/InfoPanel/Margin/VBox"]
-text = "Info"
+[node name="InfoTitle" type="Label" parent="Root/InfoPanel/Center/VBox"]
+text = "Masks & Abilities"
+horizontal_alignment = 1
 
-[node name="InfoText" type="RichTextLabel" parent="Root/InfoPanel/Margin/VBox"]
+[node name="InfoCards" type="HBoxContainer" parent="Root/InfoPanel/Center/VBox"]
+separation = 16
+
+[node name="InfoText" type="RichTextLabel" parent="Root/InfoPanel/Center/VBox"]
 fit_content = true
 
-[node name="BackButton" type="Button" parent="Root/InfoPanel/Margin/VBox"]
+[node name="BackButton" type="Button" parent="Root/InfoPanel/Center/VBox"]
 text = "Back"
 
-[connection signal="pressed" from="Root/MainPanel/Margin/VBox/LoadButton" to="." method="_on_load_pressed"]
-[connection signal="pressed" from="Root/MainPanel/Margin/VBox/InfoButton" to="." method="_on_info_pressed"]
-[connection signal="pressed" from="Root/MainPanel/Margin/VBox/ExitButton" to="." method="_on_exit_pressed"]
-[connection signal="pressed" from="Root/LevelPanel/Margin/VBox/ZooButton" to="." method="_on_play_zoo"]
-[connection signal="pressed" from="Root/LevelPanel/Margin/VBox/WoodlandButton" to="." method="_on_play_woodland"]
-[connection signal="pressed" from="Root/LevelPanel/Margin/VBox/BackButton" to="." method="_on_back_from_levels"]
-[connection signal="pressed" from="Root/InfoPanel/Margin/VBox/BackButton" to="." method="_on_back_from_info"]
+[connection signal="pressed" from="Root/MainPanel/Center/VBox/Buttons/LoadButton" to="." method="_on_load_pressed"]
+[connection signal="pressed" from="Root/MainPanel/Center/VBox/Buttons/InfoButton" to="." method="_on_info_pressed"]
+[connection signal="pressed" from="Root/MainPanel/Center/VBox/Buttons/ExitButton" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="Root/LevelPanel/Center/VBox/BackButton" to="." method="_on_back_from_levels"]
+[connection signal="pressed" from="Root/InfoPanel/Center/VBox/BackButton" to="." method="_on_back_from_info"]
