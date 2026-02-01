@@ -29,8 +29,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	hit_timer = max(hit_timer - delta, 0.0)
-	if target == null:
-		target = _get_player()
+	target = _get_player()
 
 	if target != null and _can_see_target():
 		aggro = true
@@ -100,7 +99,7 @@ func _on_stomped(body: Node) -> void:
 	if dead:
 		return
 	if body.is_in_group("controllable"):
-		if _is_valid_stomp(body):
+		if _is_stomp_candidate(body):
 			dead = true
 			if body is CharacterBody3D:
 				(body as CharacterBody3D).velocity.y = stomp_bounce
@@ -126,12 +125,15 @@ func _check_damage_radius() -> void:
 	var offset: Vector3 = target.global_position - global_position
 	offset.y = 0.0
 	if offset.length() <= hit_radius:
-		_on_body_hit(target)
+		if _is_stomp_candidate(target):
+			_on_stomped(target)
+		else:
+			_on_body_hit(target)
 
-func _is_valid_stomp(body: Node) -> bool:
+func _is_stomp_candidate(body: Node) -> bool:
 	if not (body is CharacterBody3D):
 		return false
 	var cb := body as CharacterBody3D
-	if cb.velocity.y >= 0.0:
+	if cb.velocity.y >= -0.1:
 		return false
 	return cb.global_position.y > global_position.y + stomp_height
