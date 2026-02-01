@@ -72,3 +72,5 @@ func _connect_game_manager() -> void:
 		var callable := Callable(game, "_on_mask_picked")
 		if not picked_up.is_connected(callable):
 			picked_up.connect(callable)
+	if game.has_method("_register_mask_spawn"):
+		game.call("_register_mask_spawn", self)
