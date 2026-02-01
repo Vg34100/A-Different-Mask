@@ -16,6 +16,15 @@ var wind_gain: float = 0.22
 var wind_cut: float = 0.12
 var wind_lp: float = 0.0
 
+var roll_active: bool = false
+var roll_gain: float = 0.12
+var roll_lp: float = 0.0
+var roll_phase: float = 0.0
+
+var hover_active: bool = false
+var hover_gain: float = 0.1
+var hover_phase: float = 0.0
+
 func _ready() -> void:
 	player = AudioStreamPlayer.new()
 	add_child(player)
@@ -33,14 +42,29 @@ func _process(_delta: float) -> void:
 	var frames: int = playback.get_frames_available()
 	while frames > 0:
 		var sample: float = 0.0
+		var has_any: bool = false
 		if sample_pos < current_samples.size():
-			sample = current_samples[sample_pos]
+			sample += current_samples[sample_pos]
 			sample_pos += 1
-		elif wind_active:
+			has_any = true
+		if wind_active:
 			var n: float = (randf() * 2.0 - 1.0) * wind_gain
 			wind_lp = lerp(wind_lp, n, wind_cut)
-			sample = wind_lp
-		else:
+			sample += wind_lp
+			has_any = true
+		if roll_active:
+			var rn: float = (randf() * 2.0 - 1.0) * roll_gain
+			roll_lp = lerp(roll_lp, rn, 0.2)
+			roll_phase += TAU * 120.0 / float(mix_rate)
+			sample += (sin(roll_phase) * 0.2 + roll_lp)
+			has_any = true
+		if hover_active:
+			hover_phase += TAU * 220.0 / float(mix_rate)
+			var tone: float = sin(hover_phase) * 0.4 + sin(hover_phase * 2.0) * 0.2
+			var hn: float = (randf() * 2.0 - 1.0) * hover_gain
+			sample += tone * 0.4 + hn * 0.2
+			has_any = true
+		if not has_any:
 			break
 		var s: float = sample * master_gain
 		playback.push_frame(Vector2(s, s))
@@ -50,11 +74,103 @@ func _play(samples: PackedFloat32Array) -> void:
 	current_samples = samples
 	sample_pos = 0
 
+# Loops
+func start_wind() -> void:
+	wind_active = true
+
 func stop_wind() -> void:
 	wind_active = false
 
-func start_wind() -> void:
-	wind_active = true
+func toggle_wind() -> void:
+	wind_active = not wind_active
+
+func start_roll() -> void:
+	roll_active = true
+
+func stop_roll() -> void:
+	roll_active = false
+
+func toggle_roll() -> void:
+	roll_active = not roll_active
+
+func start_hover() -> void:
+	hover_active = true
+
+func stop_hover() -> void:
+	hover_active = false
+
+func toggle_hover() -> void:
+	hover_active = not hover_active
+
+# Player
+func play_player_walk() -> void:
+	_play(_step(0.12, 0.6))
+
+func play_player_punch() -> void:
+	_play(_punch(0.16))
+
+func play_player_jump() -> void:
+	_play(_blip(0.16, 900.0, 1400.0))
+
+func play_player_revert() -> void:
+	_play(_whoosh(0.22))
+
+func play_player_damage() -> void:
+	_play(_thud(0.2))
+
+# Dart
+func play_dart_walk() -> void:
+	_play(_step(0.1, 0.4))
+
+func play_dart_shoot() -> void:
+	_play(_snap(0.14))
+
+func play_dart_hover_start() -> void:
+	start_hover()
+
+func play_dart_hover_stop() -> void:
+	stop_hover()
+
+func play_dart_boost() -> void:
+	_play(_whoosh(0.25))
+
+func play_dart_damage() -> void:
+	_play(_thud(0.18))
+
+# Rockform
+func play_rock_walk() -> void:
+	_play(_step(0.14, 0.9))
+
+func play_rock_roll_start() -> void:
+	start_roll()
+
+func play_rock_roll_stop() -> void:
+	stop_roll()
+
+func play_rock_slam() -> void:
+	_play(_slam(0.24))
+
+func play_rock_damage() -> void:
+	_play(_crack_thud(0.2))
+
+# Mechanics
+func play_wind_toggle() -> void:
+	toggle_wind()
+
+func play_switch_ding() -> void:
+	_play(_bell(0.18, 900.0, 1300.0))
+
+func play_seed_summon() -> void:
+	_play(_shimmer(0.22))
+
+func play_bounce() -> void:
+	_play(_boing(0.2))
+
+func play_breakable() -> void:
+	_play(_crackle(0.22))
+
+func play_mask_pickup() -> void:
+	_play(_shimmer(0.2))
 
 func play_coin() -> void:
 	_play(_blip(0.12, 1500.0, 900.0))
@@ -62,26 +178,41 @@ func play_coin() -> void:
 func play_star() -> void:
 	_play(_bell(0.25, 1200.0, 1600.0))
 
-func play_jump() -> void:
-	_play(_blip(0.16, 900.0, 1400.0))
+# Building blocks
+func _step(duration: float, weight: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	var phase: float = 0.0
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		phase += TAU * (120.0 + weight * 80.0) / float(mix_rate)
+		var env: float = pow(1.0 - t, 2.5)
+		var n: float = (randf() * 2.0 - 1.0) * 0.2
+		out[i] = (sin(phase) * 0.6 + n) * env
+	return out
 
-func play_hit() -> void:
-	_play(_thud(0.18))
+func _punch(duration: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		var env: float = pow(1.0 - t, 2.0)
+		var n: float = (randf() * 2.0 - 1.0) * 0.7
+		out[i] = n * env
+	return out
 
-func play_ding() -> void:
-	_play(_bell(0.18, 900.0, 1300.0))
-
-func play_break() -> void:
-	_play(_crackle(0.22))
-
-func play_boost() -> void:
-	_play(_whoosh(0.25))
-
-func play_roll() -> void:
-	_play(_rumble(0.3))
-
-func play_bounce() -> void:
-	_play(_boing(0.2))
+func _snap(duration: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		var env: float = pow(1.0 - t, 3.0)
+		var n: float = (randf() * 2.0 - 1.0) * 0.8
+		out[i] = n * env
+	return out
 
 func _blip(duration: float, f_start: float, f_end: float) -> PackedFloat32Array:
 	var total: int = int(mix_rate * duration)
@@ -122,6 +253,30 @@ func _thud(duration: float) -> PackedFloat32Array:
 		var noise: float = (randf() * 2.0 - 1.0) * 0.25
 		var tone: float = sin(phase) * 0.6
 		out[i] = (tone + noise) * env
+	return out
+
+func _slam(duration: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	var phase: float = 0.0
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		phase += TAU * 50.0 / float(mix_rate)
+		var env: float = pow(1.0 - t, 2.6)
+		var n: float = (randf() * 2.0 - 1.0) * 0.2
+		out[i] = (sin(phase) * 0.7 + n) * env
+	return out
+
+func _crack_thud(duration: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		var env: float = pow(1.0 - t, 2.2)
+		var n: float = (randf() * 2.0 - 1.0) * 0.5
+		out[i] = n * env
 	return out
 
 func _crackle(duration: float) -> PackedFloat32Array:
@@ -171,4 +326,18 @@ func _boing(duration: float) -> PackedFloat32Array:
 		phase += TAU * freq / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.0)
 		out[i] = sin(phase) * env
+	return out
+
+func _shimmer(duration: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	var p1: float = 0.0
+	var p2: float = 0.0
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		p1 += TAU * 1400.0 / float(mix_rate)
+		p2 += TAU * 2100.0 / float(mix_rate)
+		var env: float = pow(1.0 - t, 2.8)
+		out[i] = (sin(p1) * 0.4 + sin(p2) * 0.3) * env
 	return out
