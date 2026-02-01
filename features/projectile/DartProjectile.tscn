@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://bu7d5vuq8qyw6"]
+
+[ext_resource type="Script" path="res://features/projectile/DartProjectile.gd" id="1_kbc71"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_6gwhu"]
+radius = 0.1
+
+[sub_resource type="SphereMesh" id="SphereMesh_enrp0"]
+radius = 0.1
+height = 0.2
+
+[node name="DartProjectile" type="Area3D"]
+script = ExtResource("1_kbc71")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_6gwhu")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_enrp0")

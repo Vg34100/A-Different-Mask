@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://ct3s1m55pi3ap"]
+
+[ext_resource type="PackedScene" uid="uid://dmjwpbbpni1mv" path="res://features/player/player.glb" id="1_23whf"]
+
+[node name="blockbench_export" instance=ExtResource("1_23whf")]
+
+[node name="Node" parent="." index="0"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)

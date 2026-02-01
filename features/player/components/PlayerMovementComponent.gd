@@ -1,0 +1,101 @@
+extends Node
+
+@export var body_path: NodePath
+@export var camera_path: NodePath
+@export var model_root_path: NodePath
+
+@export var move_speed: float = 7.0
+@export var accel: float = 25.0
+@export var air_accel: float = 10.0
+
+@export var jump_velocity: float = 7.0
+@export var turn_speed: float = 12.0
+@export var model_yaw_offset_deg: float = 180.0
+
+@export var coyote_time: float = 0.10
+@export var jump_buffer: float = 0.10
+@export var jump_cut: float = 0.5
+
+var coyote_timer: float = 0.0
+var jump_buffer_timer: float = 0.0
+
+@onready var body: CharacterBody3D = _get_body()
+@onready var cam: Camera3D = _get_camera()
+@onready var model_root: Node3D = _get_model_root()
+
+func _physics_process(delta: float) -> void:
+	if body == null or cam == null:
+		return
+
+	if body.is_on_floor():
+		coyote_timer = coyote_time
+	else:
+		coyote_timer = max(coyote_timer - delta, 0.0)
+
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = jump_buffer
+	else:
+		jump_buffer_timer = max(jump_buffer_timer - delta, 0.0)
+
+	if not body.is_on_floor():
+		body.velocity.y -= ProjectSettings.get_setting("physics/3d/default_gravity") * delta
+
+	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
+		body.velocity.y = jump_velocity
+		jump_buffer_timer = 0.0
+		coyote_timer = 0.0
+	if Input.is_action_just_released("jump") and body.velocity.y > 0.0:
+		body.velocity.y *= jump_cut
+
+	var input_vec := Vector2(
+		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
+		Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+	)
+	if input_vec.length() > 1.0:
+		input_vec = input_vec.normalized()
+
+	var cam_forward := -cam.global_transform.basis.z
+	cam_forward.y = 0.0
+	cam_forward = cam_forward.normalized()
+
+	var cam_right := cam.global_transform.basis.x
+	cam_right.y = 0.0
+	cam_right = cam_right.normalized()
+
+	var move_dir := (cam_right * input_vec.x + cam_forward * input_vec.y)
+	if move_dir.length() > 0.0:
+		move_dir = move_dir.normalized()
+
+	var target_hvel := move_dir * move_speed
+	var current_hvel := Vector3(body.velocity.x, 0.0, body.velocity.z)
+
+	var use_accel := accel if body.is_on_floor() else air_accel
+	current_hvel = current_hvel.move_toward(target_hvel, use_accel * delta)
+
+	body.velocity.x = current_hvel.x
+	body.velocity.z = current_hvel.z
+
+	body.move_and_slide()
+
+	if model_root != null:
+		var hspeed := Vector2(body.velocity.x, body.velocity.z).length()
+		if hspeed > 0.05:
+			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
+			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
+
+func _get_body() -> CharacterBody3D:
+	if body_path != NodePath(""):
+		return get_node_or_null(body_path) as CharacterBody3D
+	if get_parent() is CharacterBody3D:
+		return get_parent() as CharacterBody3D
+	return get_node_or_null("..") as CharacterBody3D
+
+func _get_camera() -> Camera3D:
+	if camera_path != NodePath(""):
+		return get_node_or_null(camera_path) as Camera3D
+	return get_node_or_null("../SpringArm3D/Camera3D") as Camera3D
+
+func _get_model_root() -> Node3D:
+	if model_root_path != NodePath(""):
+		return get_node_or_null(model_root_path) as Node3D
+	return get_node_or_null("../Model/Node") as Node3D

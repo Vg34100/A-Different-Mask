@@ -1,0 +1,39 @@
+[gd_scene load_steps=7 format=3 uid="uid://cj80uvecs70gy"]
+
+[ext_resource type="Script" path="res://features/player/player.gd" id="1_612rj"]
+[ext_resource type="PackedScene" uid="uid://ct3s1m55pi3ap" path="res://features/player/PlayerModel.tscn" id="1_hd21p"]
+[ext_resource type="Script" path="res://features/player/components/PlayerMovementComponent.gd" id="2_pmove"]
+[ext_resource type="Script" path="res://features/player/components/PlayerAnimationComponent.gd" id="3_panim"]
+[ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="4_cam"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yllr7"]
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_612rj")
+
+[node name="Model" parent="." instance=ExtResource("1_hd21p")]
+
+[node name="Node" parent="Model" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.989199, 0)
+shape = SubResource("CapsuleShape3D_yllr7")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="."]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0, 1.5, 0)
+spring_length = 6.0
+
+[node name="Camera3D" type="Camera3D" parent="SpringArm3D"]
+transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 0.000161303, -0.00847077, -5.20452e-05)
+
+[node name="CameraOrbit" type="Node" parent="."]
+script = ExtResource("4_cam")
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("2_pmove")
+
+[node name="Animation" type="Node" parent="."]
+script = ExtResource("3_panim")
+
+[editable path="Model"]
