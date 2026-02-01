@@ -26,6 +26,11 @@
 [ext_resource type="PackedScene" uid="uid://cgpqpbbvvc7b5" path="res://features/mechanics/woodland/SeedPod.tscn" id="19_seedpod"]
 [ext_resource type="PackedScene" uid="uid://ca2cwf6bmtth1" path="res://features/mechanics/woodland/LeafRing.tscn" id="20_leafring"]
 [ext_resource type="Script" path="res://features/audio/ProceduralSfx.gd" id="21_sfx"]
+[ext_resource type="PackedScene" path="res://features/mechanics/volcano/CrackedWall.tscn" id="22_cwall"]
+[ext_resource type="PackedScene" path="res://features/mechanics/volcano/FragileFloor.tscn" id="23_ffloor"]
+[ext_resource type="PackedScene" path="res://features/mechanics/volcano/LavaFloor.tscn" id="24_lava"]
+[ext_resource type="PackedScene" path="res://features/mechanics/volcano/HeavySwitch.tscn" id="25_hswitch"]
+[ext_resource type="PackedScene" path="res://features/mechanics/volcano/HeavyGate.tscn" id="26_hgate"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
@@ -66,7 +71,7 @@ script = ExtResource("1_ucn7y")
 [node name="World" type="Node3D" parent="."]
 
 [node name="StaticBody3D" parent="World" instance=ExtResource("2_x4m3u")]
-transform = Transform3D(9, 0, 0, 0, 0.1, 0, 0, 0, 9, 0, -0.5, 0)
+transform = Transform3D(12, 0, 0, 0, 0.1, 0, 0, 0, 12, 0, -0.5, 0)
 
 [node name="StaticBody3D2" type="StaticBody3D" parent="World"]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -8.77833, 1.4911, -3.07634)
@@ -126,7 +131,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.582709, 2, -6.09889)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.68541, 3.80886, 4.74972)
 
 [node name="Checkpoint" parent="World" instance=ExtResource("10_checkpoint")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.2, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4436, 0.2, 2)
 
 [node name="DamageZone" parent="World" instance=ExtResource("9_damage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.038209, 0.627784, 8.78894)
@@ -135,38 +140,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.038209, 0.627784, 8.78894)
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, -8, 0)
 
 [node name="Chaser" parent="World" instance=ExtResource("12_chaser")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.5, 4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.5, 17.2669)
 
 [node name="MovingPlatform" parent="World" instance=ExtResource("13_mplatform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.7747, 1, 0)
 rotate_speed_deg = Vector3(0, 20, 0)
 
 [node name="PressurePlate" parent="World" instance=ExtResource("14_plate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9718, 0.1, 5.7473)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5855, 0.1, 5.7473)
 target_path = NodePath("../MovingPlatform")
 toggle = true
 
 [node name="BreakableProp" parent="World" instance=ExtResource("15_breakable")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.5, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0547, 0.5, 2.5)
+
+[node name="BreakableProp2" parent="World" instance=ExtResource("15_breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0547, 0.5, 1.27319)
+
+[node name="BreakableProp3" parent="World" instance=ExtResource("15_breakable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0547, 0.5, -0.726812)
 
 [node name="BouncePad" parent="World" instance=ExtResource("16_bounce")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45964, 0.1, -5.49198)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.13458, 0.1, -3.52883)
 
 [node name="WoodlandTest" type="Node3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
 
 [node name="WindColumn" parent="World/WoodlandTest" instance=ExtResource("17_wind")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.66689, -0.241121, 11.2034)
 
 [node name="SeedSwitch" parent="World/WoodlandTest" instance=ExtResource("18_seedswitch")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 0)
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 9.01398, 0.7209, -12.8904)
 target_path = NodePath("../SeedJail")
 
 [node name="SeedJail" parent="World/WoodlandTest" instance=ExtResource("15_m7h2t")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.06565, 1, -8.22238)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.06565, 1, -14.6436)
 
 [node name="SeedPod" parent="World/WoodlandTest" instance=ExtResource("19_seedpod")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.6, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0851, 0.6, 0.311904)
 
 [node name="LeafRing" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
 transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 6.06336, 8.92671, 6.46659)
@@ -177,15 +188,43 @@ transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.4
 [node name="LeafRing3" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
 transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 26.4996, 7.77923, 7.26797)
 
+[node name="VolcanoTest" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -12)
+
+[node name="CrackedWall" parent="World/VolcanoTest" instance=ExtResource("22_cwall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="FragileFloor" parent="World/VolcanoTest" instance=ExtResource("23_ffloor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.15, 0)
+
+[node name="LavaFloor" parent="World/VolcanoTest" instance=ExtResource("24_lava")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.2, 0)
+
+[node name="HeavyGate" parent="World/VolcanoTest" instance=ExtResource("26_hgate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4)
+
+[node name="HeavySwitch" parent="World/VolcanoTest" instance=ExtResource("25_hswitch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.1, 4)
+target_path = NodePath("../HeavyGate")
+
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)
 
 [node name="Mask" parent="." instance=ExtResource("2_7lyqw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.19919, 0.88868, -1.71367)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3922, 0.88868, -4.33063)
+model_scene = ExtResource("3_aqo60")
+
+[node name="Mask3" parent="." instance=ExtResource("2_7lyqw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0641, 0.88868, -14.4342)
 model_scene = ExtResource("3_aqo60")
 
 [node name="Mask2" parent="." instance=ExtResource("2_7lyqw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.19919, 0.88868, 3.6663)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.19919, 0.88868, -9.65399)
+form_id = &"rockform"
+model_scene = ExtResource("4_0m4rv")
+
+[node name="Mask4" parent="." instance=ExtResource("2_7lyqw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0681, 0.88868, -9.65399)
 form_id = &"rockform"
 model_scene = ExtResource("4_0m4rv")
 

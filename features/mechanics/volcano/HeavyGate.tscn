@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://volcano_heavy_gate"]
+
+[ext_resource type="Script" path="res://features/mechanics/volcano/HeavyGate.gd" id="1_hgate"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gate"]
+size = Vector3(2, 2, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gate"]
+albedo_color = Color(0.25, 0.22, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate"]
+size = Vector3(2, 2, 0.4)
+material = SubResource("StandardMaterial3D_gate")
+
+[node name="HeavyGate" type="StaticBody3D"]
+script = ExtResource("1_hgate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_gate")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_gate")

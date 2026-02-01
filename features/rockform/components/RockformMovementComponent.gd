@@ -64,6 +64,7 @@ func _physics_process(delta: float) -> void:
 	_update_charge_and_roll(delta)
 	_update_pound(delta)
 	_update_roll_group()
+	_update_pound_group()
 
 	_update_roll_sfx()
 
@@ -98,6 +99,16 @@ func _update_roll_group() -> void:
 	else:
 		if body.is_in_group("damage_roll"):
 			body.remove_from_group("damage_roll")
+
+func _update_pound_group() -> void:
+	if body == null:
+		return
+	if pound_state == 2:
+		if not body.is_in_group("damage_pound"):
+			body.add_to_group("damage_pound")
+	else:
+		if body.is_in_group("damage_pound"):
+			body.remove_from_group("damage_pound")
 
 func _apply_walk_move(delta: float) -> void:
 	var input_vec: Vector2 = Vector2(
