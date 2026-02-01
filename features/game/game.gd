@@ -15,6 +15,9 @@ extends Node3D
 @export var damage_knockback: float = 6.0
 @export var invuln_blink_rate: float = 0.08
 @export var auto_spawn_default_mask: bool = true
+@export var spawn_floor_snap_height: float = 2.0
+@export var spawn_floor_max_drop: float = 6.0
+@export var spawn_floor_min_clear: float = 0.05
 
 @onready var holder: Node3D = $CharacterHolder
 @onready var spawn: Marker3D = $Spawn
@@ -123,6 +126,7 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringNa
 	active.global_transform = spawn_xform
 	active.velocity = old_velocity
 	active_form_id = form_id
+	_snap_active_to_floor()
 
 	if not active.is_in_group("controllable"):
 		active.add_to_group("controllable")
@@ -301,6 +305,45 @@ func _node_has_property(node: Node, prop_name: String) -> bool:
 		if prop.has("name") and prop["name"] == prop_name:
 			return true
 	return false
+
+func _snap_active_to_floor() -> void:
+	if active == null:
+		return
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return
+	var from: Vector3 = active.global_position + Vector3.UP * spawn_floor_snap_height
+	var to: Vector3 = active.global_position - Vector3.UP * spawn_floor_max_drop
+	var params := PhysicsRayQueryParameters3D.new()
+	params.from = from
+	params.to = to
+	params.exclude = [active]
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	var hit := space.intersect_ray(params)
+	if hit.is_empty():
+		return
+	var floor_y: float = hit.position.y
+	var offset: float = _get_body_floor_offset(active)
+	var pos := active.global_position
+	pos.y = floor_y + offset + spawn_floor_min_clear
+	active.global_position = pos
+
+func _get_body_floor_offset(body: CharacterBody3D) -> float:
+	var shape_node: CollisionShape3D = body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape_node == null or shape_node.shape == null:
+		return 0.5
+	var shape := shape_node.shape
+	if shape is CapsuleShape3D:
+		var cap := shape as CapsuleShape3D
+		return cap.height * 0.5 + cap.radius
+	if shape is BoxShape3D:
+		var box := shape as BoxShape3D
+		return box.size.y * 0.5
+	if shape is SphereShape3D:
+		var sph := shape as SphereShape3D
+		return sph.radius
+	return 0.5
 
 func _stop_all_sfx_loops() -> void:
 	_play_sfx("stop_player_walk")
