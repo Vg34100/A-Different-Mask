@@ -18,11 +18,11 @@ extends Node
 @export var boost_time: float = 0.25
 @export var boost_lift_velocity: float = 7.0
 
-@export var hover_time: float = 8.0
+@export var hover_time: float = 3.5
 @export var hover_gravity_mult: float = 0.35
 @export var hover_terminal_fall: float = 6.0
 
-@export var hover_move_speed: float = 7.5
+@export var hover_move_speed: float = 5.5
 @export var hover_air_accel: float = 22.0
 
 var hover_timer: float = 0.0
@@ -34,6 +34,9 @@ var wind_lift_velocity: float = 0.0
 var hover_multiplier: float = 1.0
 var hover_mult_timer: float = 0.0
 var hover_time_base: float = 0.0
+var ring_boost_timer: float = 0.0
+var ring_boost_dir: Vector3 = Vector3.ZERO
+var ring_boost_speed: float = 0.0
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
@@ -52,6 +55,11 @@ func _physics_process(delta: float) -> void:
 		if hover_mult_timer <= 0.0:
 			hover_multiplier = 1.0
 			hover_time = hover_time_base
+	if ring_boost_timer > 0.0:
+		ring_boost_timer = max(ring_boost_timer - delta, 0.0)
+		if ring_boost_timer <= 0.0:
+			ring_boost_dir = Vector3.ZERO
+			ring_boost_speed = 0.0
 
 	if hover_timer > 0.0 and not body.is_on_floor():
 		hover_timer -= delta
@@ -98,6 +106,8 @@ func _physics_process(delta: float) -> void:
 
 	if hover_mode or boost_timer > 0.0:
 		target_hvel = move_dir * hover_move_speed
+	if ring_boost_timer > 0.0 and ring_boost_dir != Vector3.ZERO:
+		target_hvel += ring_boost_dir * ring_boost_speed
 
 	var current_hvel: Vector3 = Vector3(body.velocity.x, 0.0, body.velocity.z)
 	var use_accel: float = accel if body.is_on_floor() else air_accel
@@ -192,7 +202,7 @@ func set_hover_multiplier(mult: float, duration: float = 2.5) -> void:
 	hover_mult_timer = max(duration, 0.0)
 	hover_time = hover_time_base * hover_multiplier
 
-func add_horizontal_boost(strength: float = 7.5) -> void:
+func add_horizontal_boost(strength: float = 7.5, duration: float = 0.6) -> void:
 	var use_cam: Camera3D = cam_override if cam_override != null else cam
 	var dir: Vector3
 	if use_cam != null:
@@ -203,8 +213,9 @@ func add_horizontal_boost(strength: float = 7.5) -> void:
 	if dir.length() == 0.0:
 		return
 	dir = dir.normalized()
-	body.velocity.x += dir.x * strength
-	body.velocity.z += dir.z * strength
+	ring_boost_dir = dir
+	ring_boost_speed = strength
+	ring_boost_timer = max(duration, 0.0)
 
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):

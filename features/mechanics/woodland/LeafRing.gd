@@ -3,7 +3,8 @@ extends Area3D
 @export var extra_hover_time: float = 0.0
 @export var hover_multiplier: float = 1.0
 @export var mult_duration: float = 0.0
-@export var horizontal_boost: float = 7.5
+@export var horizontal_boost: float = 10.0
+@export var horizontal_boost_time: float = 0.6
 @export var cooldown: float = 0.4
 
 var cooldown_timer: float = 0.0
@@ -42,7 +43,7 @@ func _on_body_entered(body: Node) -> void:
 	if hover_multiplier > 1.0 and mult_duration > 0.0:
 		_call_dart_method(body, "set_hover_multiplier", hover_multiplier, mult_duration)
 	if horizontal_boost > 0.0:
-		_call_dart_method(body, "add_horizontal_boost", horizontal_boost)
+		_call_dart_method(body, "add_horizontal_boost", horizontal_boost, horizontal_boost_time)
 
 func _on_area_entered(area: Area3D) -> void:
 	var body := area.get_parent()
