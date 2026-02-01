@@ -4,7 +4,7 @@ class_name WoodlandWindColumn
 
 @export var lift_velocity: float = 6.5
 @export var refresh_rate: float = 0.1
-@export var lift_height: float = 4.0
+@export var lift_height: float = 4.0: set = set_lift_height
 
 var active_body: Node = null
 var refresh_timer: float = 0.0
@@ -67,15 +67,11 @@ func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null)
 				n.call(method, arg1, arg2)
 			return
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_EDITOR_PROPERTY_CHANGED:
-		_update_shape()
-
 func _update_shape() -> void:
 	if shape == null or not (shape.shape is CylinderShape3D):
 		return
-	var cyl := shape.shape as CylinderShape3D
-	var h := max(0.1, lift_height)
+	var cyl: CylinderShape3D = shape.shape as CylinderShape3D
+	var h: float = max(0.1, lift_height)
 	cyl.height = h
 	shape.transform.origin.y = h * 0.5
 
@@ -83,6 +79,10 @@ func _is_within_height(body: Node) -> bool:
 	if lift_height <= 0.0:
 		return true
 	if body is Node3D:
-		var y := (body as Node3D).global_transform.origin.y
+		var y: float = (body as Node3D).global_transform.origin.y
 		return y <= base_y + lift_height
 	return true
+
+func set_lift_height(value: float) -> void:
+	lift_height = value
+	_update_shape()
