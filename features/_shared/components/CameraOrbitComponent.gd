@@ -9,9 +9,12 @@ extends Node
 @export var zoom_step: float = 0.6
 @export var stick_sens: float = 2.6
 @export var invert_stick_y: bool = false
+@export var rotation_lag: float = 10.0
 
 var cam_yaw: float = 0.0
 var cam_pitch: float = 0.0
+var target_yaw: float = 0.0
+var target_pitch: float = 0.0
 
 @onready var spring_arm: SpringArm3D = _get_spring_arm()
 
@@ -19,6 +22,8 @@ func _ready() -> void:
 	if spring_arm != null:
 		cam_yaw = spring_arm.rotation.y
 		cam_pitch = spring_arm.rotation.x
+		target_yaw = cam_yaw
+		target_pitch = cam_pitch
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -33,13 +38,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_adjust_zoom(zoom_step)
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		cam_yaw -= event.relative.x * cam_sens
-		cam_pitch -= event.relative.y * cam_sens
-		cam_pitch = clamp(cam_pitch, cam_pitch_min, cam_pitch_max)
-
-		if spring_arm != null:
-			spring_arm.rotation.y = cam_yaw
-			spring_arm.rotation.x = cam_pitch
+		target_yaw -= event.relative.x * cam_sens
+		target_pitch -= event.relative.y * cam_sens
+		target_pitch = clamp(target_pitch, cam_pitch_min, cam_pitch_max)
 
 func _process(delta: float) -> void:
 	var x: float = Input.get_action_strength("camera_right") - Input.get_action_strength("camera_left")
@@ -48,17 +49,24 @@ func _process(delta: float) -> void:
 		y = -y
 
 	if absf(x) > 0.01 or absf(y) > 0.01:
-		cam_yaw -= x * stick_sens * delta
-		cam_pitch -= y * stick_sens * delta
-		cam_pitch = clamp(cam_pitch, cam_pitch_min, cam_pitch_max)
-		if spring_arm != null:
-			spring_arm.rotation.y = cam_yaw
-			spring_arm.rotation.x = cam_pitch
+		target_yaw -= x * stick_sens * delta
+		target_pitch -= y * stick_sens * delta
+		target_pitch = clamp(target_pitch, cam_pitch_min, cam_pitch_max)
 
 	if Input.is_action_just_pressed("camera_zoom_in"):
 		_adjust_zoom(-zoom_step)
 	if Input.is_action_just_pressed("camera_zoom_out"):
 		_adjust_zoom(zoom_step)
+	if spring_arm != null:
+		var lag := max(0.0, rotation_lag)
+		if lag <= 0.0:
+			cam_yaw = target_yaw
+			cam_pitch = target_pitch
+		else:
+			cam_yaw = lerp_angle(cam_yaw, target_yaw, lag * delta)
+			cam_pitch = lerp(cam_pitch, target_pitch, lag * delta)
+		spring_arm.rotation.y = cam_yaw
+		spring_arm.rotation.x = cam_pitch
 
 func _adjust_zoom(delta: float) -> void:
 	if spring_arm == null:
