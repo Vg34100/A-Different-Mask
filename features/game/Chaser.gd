@@ -104,8 +104,12 @@ func _on_stomped(body: Node) -> void:
 
 func _get_player() -> CharacterBody3D:
 	var nodes: Array = get_tree().get_nodes_in_group("controllable")
-	return nodes[0] as CharacterBody3D if nodes.size() > 0 else null
+	if nodes.size() == 0:
+		return null
+	return nodes[0] as CharacterBody3D
 
 func _get_game() -> Node:
 	var games: Array = get_tree().get_nodes_in_group("game_manager")
-	return games[0] if games.size() > 0 else null
+	if games.size() == 0:
+		return null
+	return games[0]
