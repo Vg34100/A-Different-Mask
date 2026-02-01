@@ -1,6 +1,6 @@
 extends StaticBody3D
 
-@export var break_on_groups: Array[String] = ["damage_projectile", "damage_roll"]
+@export var break_on_groups: Array[String] = ["damage_projectile", "damage_roll", "damage_punch"]
 
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 

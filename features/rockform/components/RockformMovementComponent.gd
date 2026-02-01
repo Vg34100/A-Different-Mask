@@ -61,6 +61,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_charge_and_roll(delta)
 	_update_pound(delta)
+	_update_roll_group()
 
 	if roll_timer <= 0.0 and roll_stun_timer <= 0.0:
 		_apply_walk_move(delta)
@@ -79,6 +80,16 @@ func _physics_process(delta: float) -> void:
 		if hspeed > 0.05:
 			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
+
+func _update_roll_group() -> void:
+	if body == null:
+		return
+	if roll_timer > 0.0:
+		if not body.is_in_group("damage_roll"):
+			body.add_to_group("damage_roll")
+	else:
+		if body.is_in_group("damage_roll"):
+			body.remove_from_group("damage_roll")
 
 func _apply_walk_move(delta: float) -> void:
 	var input_vec: Vector2 = Vector2(

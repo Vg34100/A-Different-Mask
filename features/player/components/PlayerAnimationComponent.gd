@@ -12,9 +12,13 @@ extends Node
 @export var anim_strength: float = 0.6
 @export var anim_bob_amount: float = 0.02
 @export var anim_speed_scale: float = 2.5
+@export var punch_duration: float = 0.18
+@export var punch_angle: float = -1.2
+@export var punch_lerp_speed: float = 16.0
 
 var anim_t: float = 0.0
 var base_torso_y: float = 0.0
+var punch_timer: float = 0.0
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var torso: Node3D = _get_node3d(torso_path, "../Model/Node/body/torso")
@@ -69,6 +73,11 @@ func _physics_process(delta: float) -> void:
 
 		torso.position.y = lerp(torso.position.y, base_torso_y, blend)
 
+	if punch_timer > 0.0:
+		punch_timer = max(punch_timer - delta, 0.0)
+		if arm_r != null:
+			arm_r.rotation.x = lerp(arm_r.rotation.x, punch_angle, punch_lerp_speed * delta)
+
 func _get_body() -> CharacterBody3D:
 	if body_path != NodePath(""):
 		return get_node_or_null(body_path) as CharacterBody3D
@@ -80,3 +89,6 @@ func _get_node3d(path: NodePath, fallback: String) -> Node3D:
 	if path != NodePath(""):
 		return get_node_or_null(path) as Node3D
 	return get_node_or_null(fallback) as Node3D
+
+func trigger_punch() -> void:
+	punch_timer = punch_duration

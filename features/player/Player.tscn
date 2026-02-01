@@ -1,12 +1,16 @@
-[gd_scene load_steps=7 format=3 uid="uid://cj80uvecs70gy"]
+[gd_scene load_steps=9 format=3 uid="uid://cj80uvecs70gy"]
 
 [ext_resource type="Script" path="res://features/player/player.gd" id="1_612rj"]
 [ext_resource type="PackedScene" uid="uid://ct3s1m55pi3ap" path="res://features/player/PlayerModel.tscn" id="1_hd21p"]
 [ext_resource type="Script" path="res://features/player/components/PlayerMovementComponent.gd" id="2_pmove"]
 [ext_resource type="Script" path="res://features/player/components/PlayerAnimationComponent.gd" id="3_panim"]
 [ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="4_cam"]
+[ext_resource type="Script" path="res://features/player/components/PlayerPunchComponent.gd" id="5_ppunch"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yllr7"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_punch"]
+size = Vector3(0.6, 0.6, 0.8)
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_612rj")
@@ -35,5 +39,17 @@ script = ExtResource("2_pmove")
 
 [node name="Animation" type="Node" parent="."]
 script = ExtResource("3_panim")
+
+[node name="PunchArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.9)
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PunchArea"]
+shape = SubResource("BoxShape3D_punch")
+
+[node name="Punch" type="Node" parent="."]
+script = ExtResource("5_ppunch")
+area_path = NodePath("../PunchArea")
+animation_path = NodePath("../Animation")
 
 [editable path="Model"]

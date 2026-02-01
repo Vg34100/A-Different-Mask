@@ -29,6 +29,8 @@ var hover_timer: float = 0.0
 var charge_timer: float = 0.0
 var boost_timer: float = 0.0
 var hover_mode: bool = false
+var wind_active: bool = false
+var wind_lift_velocity: float = 0.0
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
@@ -45,6 +47,7 @@ func _physics_process(delta: float) -> void:
 		hover_timer -= delta
 	elif body.is_on_floor():
 		hover_timer = 0.0
+	hover_mode = (hover_timer > 0.0 or wind_active) and not body.is_on_floor()
 
 	if body.is_on_floor():
 		hover_mode = false
@@ -128,9 +131,11 @@ func _update_charge_and_boost(delta: float) -> void:
 func _apply_vertical_physics(delta: float) -> void:
 	var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
-	if body.is_on_floor():
+	if body.is_on_floor() and not wind_active:
 		return
 
+	if wind_active:
+		body.velocity.y = max(body.velocity.y, wind_lift_velocity)
 	if hover_timer > 0.0:
 		body.velocity.y -= gravity * hover_gravity_mult * delta
 		if body.velocity.y < -hover_terminal_fall:
@@ -152,6 +157,19 @@ func _get_camera() -> Camera3D:
 
 func set_camera_override(new_cam: Camera3D) -> void:
 	cam_override = new_cam
+
+func refresh_hover(new_time: float = -1.0) -> void:
+	if new_time < 0.0:
+		hover_timer = hover_time
+	else:
+		hover_timer = max(hover_timer, new_time)
+
+func add_hover_time(amount: float = 1.5) -> void:
+	hover_timer = max(hover_timer, 0.0) + amount
+
+func set_wind(active: bool, lift_velocity: float) -> void:
+	wind_active = active
+	wind_lift_velocity = lift_velocity
 
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):

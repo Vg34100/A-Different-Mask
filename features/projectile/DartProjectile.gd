@@ -11,6 +11,7 @@ func setup(new_dir: Vector3, new_shooter: Node) -> void:
 	shooter = new_shooter
 
 func _ready() -> void:
+	add_to_group("damage_projectile")
 	monitoring = false
 	await get_tree().process_frame
 	monitoring = true
