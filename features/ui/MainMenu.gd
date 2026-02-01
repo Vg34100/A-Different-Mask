@@ -11,11 +11,11 @@ extends Control
 @onready var info_button: Button = $Root/MainPanel/Center/VBox/Buttons/InfoButton
 @onready var exit_button: Button = $Root/MainPanel/Center/VBox/Buttons/ExitButton
 
-@onready var level_cards: HBoxContainer = $Root/LevelPanel/Center/VBox/LevelCards
+@onready var level_cards: HBoxContainer = $Root/LevelPanel/Margin/VBox/LevelScroll/LevelCards
 @onready var back_levels: Button = $Root/LevelPanel/Center/VBox/BackButton
 
-@onready var info_cards: HBoxContainer = $Root/InfoPanel/Center/VBox/InfoCards
-@onready var info_text: RichTextLabel = $Root/InfoPanel/Center/VBox/InfoText
+@onready var info_cards: HBoxContainer = $Root/InfoPanel/Margin/VBox/InfoScroll/InfoCards
+@onready var info_text: RichTextLabel = $Root/InfoPanel/Margin/VBox/TextScroll/InfoText
 @onready var back_info: Button = $Root/InfoPanel/Center/VBox/BackButton
 
 var rotators: Array = []
@@ -102,8 +102,8 @@ func _style_button(btn: Button, color: Color) -> void:
 
 func _build_level_cards() -> void:
 	_level_card("Zoo (Test)", "res://features/game/Game.tscn", "res://features/player/PlayerModel.tscn", Color(0.25, 0.6, 0.45), false)
-	_level_card("Woodland", "res://features/game/world/woodland.tscn", "res://features/dart/dartmask.glb", Color(0.28, 0.5, 0.35), false)
-	_level_card("Volcano", "", "res://features/rockform/rockformmask.glb", Color(0.4, 0.25, 0.2), true)
+	_level_card("Woodland", "res://features/game/world/woodland.tscn", "res://features/dart/dart.glb", Color(0.28, 0.5, 0.35), false)
+	_level_card("Volcano", "", "res://features/rockform/rockform.glb", Color(0.4, 0.25, 0.2), true)
 
 func _level_card(title: String, scene_path: String, model_path: String, color: Color, disabled: bool) -> void:
 	var panel := PanelContainer.new()
@@ -150,7 +150,7 @@ func _info_card(title: String, subtitle: String, abilities: String, model_path: 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(260, 360)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.18, 0.2, 0.2)
+	sb.bg_color = Color(0.18, 0.2, 0.2, 0.85)
 	sb.corner_radius_top_left = 10
 	sb.corner_radius_top_right = 10
 	sb.corner_radius_bottom_left = 10
@@ -195,6 +195,7 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(220, 200)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.transparent_bg = true
 	svc.add_child(vp)
 
 	var root := Node3D.new()
@@ -206,7 +207,7 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 	root.add_child(light)
 
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.0, 3.2)
+	cam.position = Vector3(0, 1.0, 2.2)
 	cam.look_at(Vector3(0, 1.0, 0), Vector3.UP)
 	root.add_child(cam)
 
@@ -215,7 +216,9 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 		var inst := (scene as PackedScene).instantiate()
 		if inst is Node3D:
 			root.add_child(inst)
-			(inst as Node3D).position = Vector3(0, 0, 0)
+			var n3 := inst as Node3D
+			n3.position = Vector3(0, 0, 0)
+			n3.scale = Vector3(0.9, 0.9, 0.9)
 			rotators.append(inst)
 
 	return svc

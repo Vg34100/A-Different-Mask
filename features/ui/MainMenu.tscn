@@ -65,23 +65,35 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
 
-[node name="Center" type="CenterContainer" parent="Root/LevelPanel"]
+[node name="Margin" type="MarginContainer" parent="Root/LevelPanel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+margin_left = 48.0
+margin_top = 40.0
+margin_right = -48.0
+margin_bottom = -40.0
 
-[node name="VBox" type="VBoxContainer" parent="Root/LevelPanel/Center"]
+[node name="VBox" type="VBoxContainer" parent="Root/LevelPanel/Margin"]
 alignment = 1
 separation = 12
+size_flags_vertical = 3
 
-[node name="LevelTitle" type="Label" parent="Root/LevelPanel/Center/VBox"]
+[node name="LevelTitle" type="Label" parent="Root/LevelPanel/Margin/VBox"]
 text = "Select Level"
 horizontal_alignment = 1
 
-[node name="LevelCards" type="HBoxContainer" parent="Root/LevelPanel/Center/VBox"]
-separation = 16
+[node name="LevelScroll" type="ScrollContainer" parent="Root/LevelPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 360)
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
 
-[node name="BackButton" type="Button" parent="Root/LevelPanel/Center/VBox"]
+[node name="LevelCards" type="HBoxContainer" parent="Root/LevelPanel/Margin/VBox/LevelScroll"]
+separation = 16
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="Root/LevelPanel/Margin/VBox"]
 text = "Back"
 
 [node name="InfoPanel" type="Control" parent="Root"]
@@ -90,30 +102,47 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
 
-[node name="Center" type="CenterContainer" parent="Root/InfoPanel"]
+[node name="Margin" type="MarginContainer" parent="Root/InfoPanel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+margin_left = 48.0
+margin_top = 40.0
+margin_right = -48.0
+margin_bottom = -40.0
 
-[node name="VBox" type="VBoxContainer" parent="Root/InfoPanel/Center"]
+[node name="VBox" type="VBoxContainer" parent="Root/InfoPanel/Margin"]
 alignment = 1
 separation = 12
+size_flags_vertical = 3
 
-[node name="InfoTitle" type="Label" parent="Root/InfoPanel/Center/VBox"]
+[node name="InfoTitle" type="Label" parent="Root/InfoPanel/Margin/VBox"]
 text = "Masks & Abilities"
 horizontal_alignment = 1
 
-[node name="InfoCards" type="HBoxContainer" parent="Root/InfoPanel/Center/VBox"]
-separation = 16
+[node name="InfoScroll" type="ScrollContainer" parent="Root/InfoPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 360)
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
 
-[node name="InfoText" type="RichTextLabel" parent="Root/InfoPanel/Center/VBox"]
+[node name="InfoCards" type="HBoxContainer" parent="Root/InfoPanel/Margin/VBox/InfoScroll"]
+separation = 16
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="TextScroll" type="ScrollContainer" parent="Root/InfoPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 180)
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="InfoText" type="RichTextLabel" parent="Root/InfoPanel/Margin/VBox/TextScroll"]
 fit_content = true
 
-[node name="BackButton" type="Button" parent="Root/InfoPanel/Center/VBox"]
+[node name="BackButton" type="Button" parent="Root/InfoPanel/Margin/VBox"]
 text = "Back"
 
 [connection signal="pressed" from="Root/MainPanel/Center/VBox/Buttons/LoadButton" to="." method="_on_load_pressed"]
 [connection signal="pressed" from="Root/MainPanel/Center/VBox/Buttons/InfoButton" to="." method="_on_info_pressed"]
 [connection signal="pressed" from="Root/MainPanel/Center/VBox/Buttons/ExitButton" to="." method="_on_exit_pressed"]
-[connection signal="pressed" from="Root/LevelPanel/Center/VBox/BackButton" to="." method="_on_back_from_levels"]
-[connection signal="pressed" from="Root/InfoPanel/Center/VBox/BackButton" to="." method="_on_back_from_info"]
+[connection signal="pressed" from="Root/LevelPanel/Margin/VBox/BackButton" to="." method="_on_back_from_levels"]
+[connection signal="pressed" from="Root/InfoPanel/Margin/VBox/BackButton" to="." method="_on_back_from_info"]
