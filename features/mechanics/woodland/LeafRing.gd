@@ -8,6 +8,7 @@ var flash_timer: float = 0.0
 
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 var base_color: Color = Color(1, 1, 1, 1)
+var flash_mat: StandardMaterial3D
 
 func _ready() -> void:
 	monitoring = true
@@ -15,14 +16,16 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
 	if mesh != null:
-		base_color = mesh.modulate
+		flash_mat = _get_or_create_material(mesh)
+		if flash_mat != null:
+			base_color = flash_mat.albedo_color
 
 func _process(delta: float) -> void:
 	cooldown_timer = max(cooldown_timer - delta, 0.0)
 	if flash_timer > 0.0:
 		flash_timer = max(flash_timer - delta, 0.0)
-		if flash_timer <= 0.0 and mesh != null:
-			mesh.modulate = base_color
+		if flash_timer <= 0.0 and flash_mat != null:
+			flash_mat.albedo_color = base_color
 
 func _on_body_entered(body: Node) -> void:
 	if cooldown_timer > 0.0:
@@ -62,5 +65,16 @@ func _call_dart_method(body: Node, method: StringName, arg1 = null) -> void:
 func _flash() -> void:
 	if mesh == null:
 		return
-	mesh.modulate = Color(0.6, 1.2, 0.6, 1.0)
+	if flash_mat != null:
+		flash_mat.albedo_color = Color(0.6, 1.2, 0.6, 1.0)
 	flash_timer = 0.15
+
+func _get_or_create_material(target: MeshInstance3D) -> StandardMaterial3D:
+	if target == null:
+		return null
+	var mat := target.get_active_material(0)
+	if mat is StandardMaterial3D:
+		return mat
+	var new_mat := StandardMaterial3D.new()
+	target.material_override = new_mat
+	return new_mat
