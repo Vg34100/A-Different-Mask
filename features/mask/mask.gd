@@ -3,16 +3,18 @@ extends Area3D
 signal picked_up(mask: Node)
 
 @export var form_id: StringName = &"dart"
-@export var model_scene: PackedScene
+@export var model_scene: PackedScene = null: set = set_model_scene
 
 @onready var model_root: Node3D = _get_model_root()
 @onready var placeholder: Node3D = _get_placeholder()
 var spawn_transform: Transform3D
+var _is_ready: bool = false
 
 func _ready() -> void:
 	add_to_group("mask_pickup")
 	spawn_transform = global_transform
 	body_entered.connect(_on_body_entered)
+	_is_ready = true
 	_spawn_model()
 
 func _on_body_entered(body: Node) -> void:
@@ -30,6 +32,20 @@ func _spawn_model() -> void:
 
 	if placeholder != null:
 		placeholder.visible = false
+
+func _clear_model() -> void:
+	if model_root == null:
+		return
+	for child in model_root.get_children():
+		child.queue_free()
+	if placeholder != null:
+		placeholder.visible = true
+
+func set_model_scene(value: PackedScene) -> void:
+	model_scene = value
+	if _is_ready:
+		_clear_model()
+		_spawn_model()
 
 func _get_model_root() -> Node3D:
 	if has_node("ModelRoot"):

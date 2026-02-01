@@ -14,14 +14,14 @@ extends Node
 @export var charge_time: float = 0.75
 @export var roll_duration: float = 0.6
 @export var roll_speed: float = 10.0
-@export var roll_spin_speed: float = 10.0
+@export var roll_spin_speed: float = 18.0
 @export var roll_bounce_speed: float = 6.0
 @export var roll_stun_time: float = 0.25
 
-@export var pound_lift_velocity: float = 3.0
+@export var pound_lift_velocity: float = 4.5
 @export var pound_down_speed: float = 18.0
 @export var pound_cooldown: float = 0.5
-@export var pound_anim_speed: float = 10.0
+@export var pound_anim_speed: float = 12.0
 @export var pound_shake_strength: float = 0.08
 @export var pound_shake_time: float = 0.2
 
@@ -31,6 +31,7 @@ var pound_timer: float = 0.0
 var pound_cooldown_timer: float = 0.0
 var roll_stun_timer: float = 0.0
 var was_airborne: bool = false
+var was_grounded: bool = false
 
 var roll_dir: Vector3 = Vector3.ZERO
 
@@ -66,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	_handle_roll_collisions()
 	_update_roll_anim(delta)
 	_update_pound_anim(delta)
+	was_grounded = body.is_on_floor()
 
 	if model_root != null:
 		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
@@ -132,6 +134,7 @@ func _update_pound(delta: float) -> void:
 	if Input.is_action_just_pressed("ability_shoot") and pound_cooldown_timer <= 0.0:
 		pound_cooldown_timer = pound_cooldown
 		pound_timer = 0.25
+		was_airborne = true
 		if body.is_on_floor():
 			body.velocity.y = pound_lift_velocity
 		else:
@@ -169,17 +172,24 @@ func _update_roll_anim(delta: float) -> void:
 	if model_root == null:
 		return
 	if roll_timer > 0.0:
-		model_root.rotate_object_local(Vector3(1, 0, 0), roll_spin_speed * delta)
+		# Roll forward like a wheel (around local X)
+		var spin_dir := sign(body.velocity.dot(model_root.global_transform.basis.z))
+		if spin_dir == 0.0:
+			spin_dir = 1.0
+		model_root.rotate_object_local(Vector3(1, 0, 0), roll_spin_speed * delta * spin_dir)
 	elif roll_stun_timer <= 0.0:
 		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, 8.0 * delta)
 
 func _update_pound_anim(delta: float) -> void:
 	if model_root == null:
 		return
-	if pound_timer > 0.0 and not body.is_on_floor():
-		model_root.rotation.x = lerp(model_root.rotation.x, deg_to_rad(-90.0), pound_anim_speed * delta)
-	elif body.is_on_floor():
-		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, pound_anim_speed * delta)
+	if pound_timer > 0.0:
+		if not body.is_on_floor():
+			model_root.rotation.x = lerp(model_root.rotation.x, deg_to_rad(-90.0), pound_anim_speed * delta)
+		elif was_airborne:
+			model_root.rotation.x = lerp(model_root.rotation.x, 0.0, pound_anim_speed * delta)
+	elif roll_timer <= 0.0 and roll_stun_timer <= 0.0:
+		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, 8.0 * delta)
 
 func _get_body() -> CharacterBody3D:
 	if body_path != NodePath(""):

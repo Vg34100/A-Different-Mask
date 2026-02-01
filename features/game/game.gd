@@ -103,10 +103,9 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringNa
 
 func _spawn_mask(form_id: StringName) -> void:
 	var mask: Node = mask_scene.instantiate()
+	_assign_mask(mask, form_id)
 	add_child(mask)
 	mask.global_position = spawn.global_position + mask_offset
-
-	_assign_mask(mask, form_id)
 	_register_mask_spawn(mask)
 	_connect_mask(mask)
 
@@ -163,9 +162,9 @@ func _respawn_mask(form_id: StringName) -> void:
 	if not mask_spawn_xforms.has(key):
 		return
 	var mask: Node = mask_scene.instantiate()
+	_assign_mask(mask, form_id)
 	add_child(mask)
 	mask.global_transform = mask_spawn_xforms[key]
-	_assign_mask(mask, form_id)
 	_connect_mask(mask)
 
 func _disable_character_cameras(node: Node) -> void:

@@ -51,7 +51,14 @@ func _try_shoot() -> void:
 
 	var parent_body: CharacterBody3D = get_parent() as CharacterBody3D
 	if parent_body != null:
-		parent_body.velocity -= forward * recoil_strength
+		var recoil_dir: Vector3 = forward
+		recoil_dir.y = 0.0
+		if recoil_dir.length() < 0.001:
+			recoil_dir = -parent_body.global_transform.basis.z
+			recoil_dir.y = 0.0
+		if recoil_dir.length() > 0.001:
+			recoil_dir = recoil_dir.normalized()
+			parent_body.velocity -= recoil_dir * recoil_strength
 
 func _get_node3d(path: NodePath, fallback: String) -> Node3D:
 	if path != NodePath(""):
