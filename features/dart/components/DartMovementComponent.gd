@@ -171,6 +171,12 @@ func set_wind(active: bool, lift_velocity: float) -> void:
 	wind_active = active
 	wind_lift_velocity = lift_velocity
 
+func boost_hover(extra_time: float = 2.5, refresh_full: bool = true) -> void:
+	if refresh_full:
+		hover_timer = max(hover_timer, hover_time) + extra_time
+	else:
+		hover_timer = max(hover_timer, 0.0) + extra_time
+
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):
 		return get_node_or_null(model_root_path) as Node3D

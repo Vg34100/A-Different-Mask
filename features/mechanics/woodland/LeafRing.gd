@@ -17,7 +17,7 @@ func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("controllable"):
 		return
 	cooldown_timer = cooldown
-	_call_dart_method(body, "add_hover_time", extra_hover_time)
+	_call_dart_method(body, "boost_hover", extra_hover_time)
 
 func _call_dart_method(body: Node, method: StringName, arg1 = null) -> void:
 	if body == null:
