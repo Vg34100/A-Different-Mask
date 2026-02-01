@@ -12,11 +12,11 @@ extends Control
 @onready var exit_button: Button = $Root/MainPanel/Center/VBox/Buttons/ExitButton
 
 @onready var level_cards: HBoxContainer = $Root/LevelPanel/Margin/VBox/LevelScroll/LevelCards
-@onready var back_levels: Button = $Root/LevelPanel/Center/VBox/BackButton
+@onready var back_levels: Button = $Root/LevelPanel/Margin/VBox/BackButton
 
 @onready var info_cards: HBoxContainer = $Root/InfoPanel/Margin/VBox/InfoScroll/InfoCards
 @onready var info_text: RichTextLabel = $Root/InfoPanel/Margin/VBox/TextScroll/InfoText
-@onready var back_info: Button = $Root/InfoPanel/Center/VBox/BackButton
+@onready var back_info: Button = $Root/InfoPanel/Margin/VBox/BackButton
 
 var rotators: Array = []
 
