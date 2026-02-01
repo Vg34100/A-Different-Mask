@@ -1,14 +1,14 @@
-[gd_scene load_steps=6 format=3 uid="uid://d2f1f1xw4e7p1"]
+[gd_scene load_steps=7 format=3 uid="uid://cgbxr1mwdunx2"]
 
 [ext_resource type="Script" path="res://features/rockform/rockform.gd" id="1_rkroot"]
-[ext_resource type="PackedScene" uid="uid://d1xq2yap5w4tq" path="res://features/rockform/rockform.glb" id="2_rkmodel"]
+[ext_resource type="PackedScene" path="res://features/rockform/rockform.glb" id="2_rkmodel"]
 [ext_resource type="Script" path="res://features/rockform/components/RockformMovementComponent.gd" id="3_rkmove"]
 [ext_resource type="Script" path="res://features/rockform/components/RockformAnimationComponent.gd" id="4_rkanim"]
 [ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="5_cam"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rock"]
-height = 1.6
 radius = 0.6
+height = 1.6
 
 [node name="Rockform" type="CharacterBody3D"]
 script = ExtResource("1_rkroot")

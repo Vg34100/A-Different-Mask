@@ -103,10 +103,10 @@ func _physics_process(delta: float) -> void:
 	if prop != null:
 		prop.rotation.y += spin_speed * delta
 
-func _get_movement_value(prop: String, fallback: float) -> float:
+func _get_movement_value(prop_name: String, fallback: float) -> float:
 	if movement == null:
 		return fallback
-	var value = movement.get(prop)
+	var value = movement.get(prop_name)
 	if value == null:
 		return fallback
 	return float(value)

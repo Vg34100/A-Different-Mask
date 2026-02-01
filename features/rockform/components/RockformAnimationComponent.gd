@@ -20,14 +20,14 @@ var base_torso_y: float = 0.0
 var base_head_rot: Vector3
 
 @onready var body: CharacterBody3D = _get_body()
-@onready var torso: Node3D = _get_node3d(torso_path, "../Model/Node/torso")
-@onready var head: Node3D = _get_node3d(head_path, "../Model/Node/head")
-@onready var arm_r: Node3D = _get_node3d(arm_r_path, "../Model/Node/arms/right")
-@onready var arm_l: Node3D = _get_node3d(arm_l_path, "../Model/Node/arms/left")
-@onready var leg_r: Node3D = _get_node3d(leg_r_path, "../Model/Node/legs/right")
-@onready var leg_l: Node3D = _get_node3d(leg_l_path, "../Model/Node/legs/left")
-@onready var foot_r: Node3D = _get_node3d(foot_r_path, "../Model/Node/feet/right")
-@onready var foot_l: Node3D = _get_node3d(foot_l_path, "../Model/Node/feet/left")
+@onready var torso: Node3D = _get_node3d(torso_path, "../Model/Node/body/torso")
+@onready var head: Node3D = _get_node3d(head_path, "../Model/Node/body/torso/head")
+@onready var arm_r: Node3D = _get_node3d(arm_r_path, "../Model/Node/body/torso/arm_right")
+@onready var arm_l: Node3D = _get_node3d(arm_l_path, "../Model/Node/body/torso/arm_left")
+@onready var leg_r: Node3D = _get_node3d(leg_r_path, "../Model/Node/body/torso/leg_r")
+@onready var leg_l: Node3D = _get_node3d(leg_l_path, "../Model/Node/body/torso/leg_l")
+@onready var foot_r: Node3D = _get_node3d(foot_r_path, "../Model/Node/body/torso/leg_r/foot_r")
+@onready var foot_l: Node3D = _get_node3d(foot_l_path, "../Model/Node/body/torso/leg_l/foot_l")
 
 func _ready() -> void:
 	if torso != null:

@@ -16,6 +16,8 @@ extends Node3D
 var active: CharacterBody3D
 var form_scenes: Dictionary = {}
 var mask_models: Dictionary = {}
+var active_blend_cam: Camera3D
+var active_blend_tween: Tween
 
 func _ready() -> void:
 	if player_scene == null:
@@ -134,23 +136,40 @@ func _find_camera(node: Node) -> Camera3D:
 
 func _blend_camera(old_cam: Camera3D, new_cam: Camera3D) -> void:
 	if old_cam == null or new_cam == null:
-		if new_cam != null:
+		if new_cam != null and is_instance_valid(new_cam):
 			new_cam.current = true
+		elif old_cam != null and is_instance_valid(old_cam):
+			old_cam.current = true
 		return
 
 	if old_cam == new_cam:
 		old_cam.current = true
 		return
 
+	if active_blend_tween != null:
+		active_blend_tween.kill()
+		active_blend_tween = null
+	if active_blend_cam != null:
+		active_blend_cam.queue_free()
+		active_blend_cam = null
+
 	var blend_cam := Camera3D.new()
 	add_child(blend_cam)
 	blend_cam.current = true
 	blend_cam.global_transform = old_cam.global_transform
 	new_cam.current = false
+	active_blend_cam = blend_cam
 
 	var tween := create_tween()
+	active_blend_tween = tween
 	tween.tween_property(blend_cam, "global_transform", new_cam.global_transform, camera_blend_time)
-	tween.tween_callback(func():
+	tween.tween_callback(Callable(self, "_finish_camera_blend").bind(new_cam, blend_cam))
+
+func _finish_camera_blend(new_cam: Camera3D, blend_cam: Camera3D) -> void:
+	if new_cam != null and is_instance_valid(new_cam):
 		new_cam.current = true
+	if blend_cam != null and is_instance_valid(blend_cam):
 		blend_cam.queue_free()
-	)
+	if active_blend_cam == blend_cam:
+		active_blend_cam = null
+	active_blend_tween = null

@@ -1,8 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://dgupos5g68ual"]
+[gd_scene load_steps=10 format=3 uid="uid://dgupos5g68ual"]
 
 [ext_resource type="Script" path="res://features/game/game.gd" id="1_ucn7y"]
 [ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="2_7lyqw"]
+[ext_resource type="PackedScene" uid="uid://duwmeul7nddwf" path="res://features/dart/dartmask.glb" id="3_aqo60"]
 [ext_resource type="Shader" path="res://features/_shared/shaders/retro_post.gdshader" id="3_retro"]
+[ext_resource type="PackedScene" uid="uid://dyq0qa3xu71pk" path="res://features/rockform/rockformmask.glb" id="4_0m4rv"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
@@ -22,10 +24,10 @@ fog_height_density = 0.03
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_retro"]
 shader = ExtResource("3_retro")
-shader_parameter/pixel_size = 1.25
-shader_parameter/color_levels = 6.0
-shader_parameter/dither_strength = 0.16
-shader_parameter/wobble_amount = 0.0015
+shader_parameter/pixel_size = 1.0
+shader_parameter/color_levels = 10.0
+shader_parameter/dither_strength = 0.06
+shader_parameter/wobble_amount = 0.0006
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_ucn7y")
@@ -69,18 +71,23 @@ environment = SubResource("Environment_1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)
 
 [node name="Mask" parent="." instance=ExtResource("2_7lyqw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8253, 0.88868, 2.24861)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.19919, 0.88868, -1.71367)
+model_scene = ExtResource("3_aqo60")
+
+[node name="Mask2" parent="." instance=ExtResource("2_7lyqw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.19919, 0.88868, 3.6663)
+form_id = &"rockform"
+model_scene = ExtResource("4_0m4rv")
 
 [node name="CharacterHolder" type="Node3D" parent="."]
 
 [node name="RetroPost" type="CanvasLayer" parent="."]
 
 [node name="ColorRect" type="ColorRect" parent="RetroPost"]
+material = SubResource("ShaderMaterial_retro")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-material = SubResource("ShaderMaterial_retro")
-color = Color(1, 1, 1, 1)
