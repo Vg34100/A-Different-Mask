@@ -48,15 +48,27 @@ func _set_target_state(target: Node, active: bool) -> void:
 		return
 	# Fallback for a Node3D that has a StaticBody3D child
 	if target is Node3D:
-		var bodies := target.find_children("*", "StaticBody3D", true, false)
-		var body: StaticBody3D = bodies[0] as StaticBody3D if bodies.size() > 0 else null
+		var body: StaticBody3D = null
+		var mesh: MeshInstance3D = null
+		for child in target.get_children():
+			if body == null and child is StaticBody3D:
+				body = child as StaticBody3D
+			elif mesh == null and child is MeshInstance3D:
+				mesh = child as MeshInstance3D
+		if body == null or mesh == null:
+			var deep_children: Array = target.get_children()
+			for c in deep_children:
+				if c is Node:
+					for d in (c as Node).get_children():
+						if body == null and d is StaticBody3D:
+							body = d as StaticBody3D
+						elif mesh == null and d is MeshInstance3D:
+							mesh = d as MeshInstance3D
 		if body != null:
 			body.visible = active
 			for child in body.get_children():
 				if child is CollisionShape3D:
 					(child as CollisionShape3D).disabled = not active
-		var meshes := target.find_children("*", "MeshInstance3D", true, false)
-		var mesh: MeshInstance3D = meshes[0] as MeshInstance3D if meshes.size() > 0 else null
 		if mesh != null:
 			mesh.visible = active
 		return

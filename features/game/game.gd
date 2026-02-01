@@ -233,7 +233,9 @@ func _register_mask_spawn(mask: Node) -> void:
 
 func _connect_mask(mask: Node) -> void:
 	if mask != null and mask.has_signal("picked_up"):
-		mask.picked_up.connect(_on_mask_picked)
+		var callable := Callable(self, "_on_mask_picked")
+		if not mask.picked_up.is_connected(callable):
+			mask.picked_up.connect(callable)
 
 func _on_mask_picked(mask_node: Node) -> void:
 	var spawn_xform: Transform3D = active.global_transform if active != null else spawn.global_transform
