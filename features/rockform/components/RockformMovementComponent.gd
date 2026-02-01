@@ -173,7 +173,7 @@ func _update_roll_anim(delta: float) -> void:
 		return
 	if roll_timer > 0.0:
 		# Roll forward like a wheel (around local X)
-		var spin_dir := sign(body.velocity.dot(model_root.global_transform.basis.z))
+		var spin_dir: float = sign(body.velocity.dot(model_root.global_transform.basis.z))
 		if spin_dir == 0.0:
 			spin_dir = 1.0
 		model_root.rotate_object_local(Vector3(1, 0, 0), roll_spin_speed * delta * spin_dir)
