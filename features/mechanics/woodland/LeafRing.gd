@@ -1,11 +1,21 @@
 extends Area3D
 class_name WoodlandLeafRing
 
+enum BoostMode { PLAYER_FORWARD, RING_FORWARD, CUSTOM_DIRECTION }
+
 @export var extra_hover_time: float = 0.0
 @export var hover_multiplier: float = 1.0
 @export var mult_duration: float = 0.0
 @export var horizontal_boost: float = 10.0
 @export var horizontal_boost_time: float = 0.6
+@export var boost_mode: BoostMode = BoostMode.PLAYER_FORWARD
+@export var boost_direction: Vector3 = Vector3.FORWARD
+
+@export var ring_upright: bool = true
+@export var ring_pitch_deg: float = 90.0
+
+@export var charge_velocity_hint: float = 7.0
+@export var charge_height_override: float = 0.0
 @export var cooldown: float = 0.4
 
 var cooldown_timer: float = 0.0
@@ -24,6 +34,8 @@ func _ready() -> void:
 		flash_mat = _get_or_create_material(mesh)
 		if flash_mat != null:
 			base_color = flash_mat.albedo_color
+	if ring_upright and mesh != null:
+		mesh.rotation_degrees.x = ring_pitch_deg
 
 func _process(delta: float) -> void:
 	cooldown_timer = max(cooldown_timer - delta, 0.0)
@@ -44,7 +56,12 @@ func _on_body_entered(body: Node) -> void:
 	if hover_multiplier > 1.0 and mult_duration > 0.0:
 		_call_dart_method(body, "set_hover_multiplier", hover_multiplier, mult_duration)
 	if horizontal_boost > 0.0:
-		_call_dart_method(body, "add_horizontal_boost", horizontal_boost, horizontal_boost_time)
+		var dir: Vector3 = Vector3.ZERO
+		if boost_mode == BoostMode.RING_FORWARD:
+			dir = -global_transform.basis.z
+		elif boost_mode == BoostMode.CUSTOM_DIRECTION:
+			dir = boost_direction
+		_call_dart_method(body, "add_horizontal_boost", horizontal_boost, horizontal_boost_time, dir)
 
 func _on_area_entered(area: Area3D) -> void:
 	var body := area.get_parent()

@@ -202,13 +202,14 @@ func set_hover_multiplier(mult: float, duration: float = 2.5) -> void:
 	hover_mult_timer = max(duration, 0.0)
 	hover_time = hover_time_base * hover_multiplier
 
-func add_horizontal_boost(strength: float = 7.5, duration: float = 0.6) -> void:
-	var use_cam: Camera3D = cam_override if cam_override != null else cam
-	var dir: Vector3
-	if use_cam != null:
-		dir = -use_cam.global_transform.basis.z
-	else:
-		dir = -body.global_transform.basis.z
+func add_horizontal_boost(strength: float = 7.5, duration: float = 0.6, direction: Vector3 = Vector3.ZERO) -> void:
+	var dir: Vector3 = direction
+	if dir == Vector3.ZERO:
+		var use_cam: Camera3D = cam_override if cam_override != null else cam
+		if use_cam != null:
+			dir = -use_cam.global_transform.basis.z
+		else:
+			dir = -body.global_transform.basis.z
 	dir.y = 0.0
 	if dir.length() == 0.0:
 		return

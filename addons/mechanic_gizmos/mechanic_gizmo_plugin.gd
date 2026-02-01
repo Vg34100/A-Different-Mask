@@ -64,6 +64,34 @@ func _draw_seed_pod_spawn(gizmo: EditorNode3DGizmo, node: WoodlandSeedPod) -> vo
 
 func _draw_leaf_ring(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> void:
 	_draw_collision_cylinder(gizmo, node, "CollisionShape3D", "main")
+	_draw_leaf_ring_boost(gizmo, node)
+	_draw_leaf_ring_charge_height(gizmo, node)
+
+func _draw_leaf_ring_boost(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> void:
+	var dir := Vector3.ZERO
+	match node.boost_mode:
+		WoodlandLeafRing.BoostMode.PLAYER_FORWARD:
+			dir = -node.global_transform.basis.z
+		WoodlandLeafRing.BoostMode.RING_FORWARD:
+			dir = -node.global_transform.basis.z
+		WoodlandLeafRing.BoostMode.CUSTOM_DIRECTION:
+			dir = node.boost_direction
+	if dir == Vector3.ZERO:
+		return
+	dir.y = 0.0
+	if dir.length() == 0.0:
+		return
+	dir = dir.normalized()
+	_add_line(gizmo, Vector3.ZERO, dir * 1.5, "accent")
+
+func _draw_leaf_ring_charge_height(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> void:
+	var height := node.charge_height_override
+	if height <= 0.0:
+		var g := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+		height = (node.charge_velocity_hint * node.charge_velocity_hint) / (2.0 * max(0.1, g))
+	if height <= 0.0:
+		return
+	_add_line(gizmo, Vector3.ZERO, Vector3(0, -height, 0), "danger")
 
 func _draw_collision_box(gizmo: EditorNode3DGizmo, node: Node3D, path: String, mat: String) -> void:
 	var shape := node.get_node_or_null(path)
