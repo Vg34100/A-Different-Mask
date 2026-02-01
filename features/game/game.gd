@@ -14,6 +14,7 @@ extends Node3D
 @export var coin_loss_on_death: int = 10
 @export var damage_knockback: float = 6.0
 @export var invuln_blink_rate: float = 0.08
+@export var auto_spawn_default_mask: bool = true
 
 @onready var holder: Node3D = $CharacterHolder
 @onready var spawn: Marker3D = $Spawn
@@ -64,7 +65,8 @@ func _ready() -> void:
 
 	var existing_masks: Array = get_tree().get_nodes_in_group("mask_pickup")
 	if existing_masks.is_empty():
-		_spawn_mask(default_mask_form)
+		if auto_spawn_default_mask:
+			_spawn_mask(default_mask_form)
 	else:
 		for mask in existing_masks:
 			if mask.get("model_scene") == null:

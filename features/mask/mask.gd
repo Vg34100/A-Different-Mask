@@ -12,10 +12,13 @@ var _is_ready: bool = false
 
 func _ready() -> void:
 	add_to_group("mask_pickup")
+	monitoring = true
+	monitorable = true
 	spawn_transform = global_transform
 	body_entered.connect(_on_body_entered)
 	_is_ready = true
 	_spawn_model()
+	_connect_game_manager()
 
 func _on_body_entered(body: Node) -> void:
 	# We only want the controlled character to pick it up.
@@ -59,3 +62,13 @@ func _get_placeholder() -> Node3D:
 
 func get_spawn_transform() -> Transform3D:
 	return spawn_transform
+
+func _connect_game_manager() -> void:
+	var games: Array = get_tree().get_nodes_in_group("game_manager")
+	if games.is_empty():
+		return
+	var game: Node = games[0]
+	if game.has_method("_on_mask_picked"):
+		var callable := Callable(game, "_on_mask_picked")
+		if not picked_up.is_connected(callable):
+			picked_up.connect(callable)
