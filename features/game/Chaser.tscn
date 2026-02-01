@@ -1,15 +1,15 @@
-[gd_scene load_steps=6 format=3 uid="uid://e1k2w3m4n5r6t"]
+[gd_scene load_steps=5 format=3 uid="uid://bghx141bjcy4"]
 
 [ext_resource type="Script" path="res://features/game/Chaser.gd" id="1_chaser"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_enemy"]
-size = Vector3(0.8, 0.8, 0.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_stomp"]
-size = Vector3(0.9, 0.2, 0.9)
+size = Vector3(1, 0.8, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_enemy"]
-size = Vector3(0.8, 0.8, 0.8)
+size = Vector3(1, 0.8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stomp"]
+size = Vector3(0.7, 0.2, 0.7)
 
 [node name="Chaser" type="CharacterBody3D"]
 script = ExtResource("1_chaser")
@@ -26,7 +26,7 @@ mesh = SubResource("BoxMesh_enemy")
 shape = SubResource("BoxShape3D_enemy")
 
 [node name="StompArea" type="Area3D" parent="."]
-position = Vector3(0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StompArea"]
 shape = SubResource("BoxShape3D_stomp")

@@ -16,6 +16,7 @@ var target: CharacterBody3D
 var aggro: bool = false
 var hit_timer: float = 0.0
 var dead: bool = false
+var stomp_height: float = 0.4
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -57,6 +58,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, accel * delta)
 
 	move_and_slide()
+	_check_overlaps()
 
 func _can_see_target() -> bool:
 	if target == null:
@@ -97,12 +99,13 @@ func _on_stomped(body: Node) -> void:
 	if dead:
 		return
 	if body.is_in_group("controllable"):
-		dead = true
-		if body is CharacterBody3D:
-			(body as CharacterBody3D).velocity.y = stomp_bounce
-		model.scale.y = 0.2
-		await get_tree().create_timer(0.25).timeout
-		queue_free()
+		if _is_valid_stomp(body):
+			dead = true
+			if body is CharacterBody3D:
+				(body as CharacterBody3D).velocity.y = stomp_bounce
+			model.scale.y = 0.2
+			await get_tree().create_timer(0.25).timeout
+			queue_free()
 
 func _get_player() -> CharacterBody3D:
 	var nodes: Array = get_tree().get_nodes_in_group("controllable")
@@ -115,3 +118,20 @@ func _get_game() -> Node:
 	if games.size() == 0:
 		return null
 	return games[0]
+
+func _check_overlaps() -> void:
+	if dead or hit_timer > 0.0:
+		return
+	var bodies: Array = body_area.get_overlapping_bodies()
+	for b in bodies:
+		if b.is_in_group("controllable"):
+			_on_body_hit(b)
+			return
+
+func _is_valid_stomp(body: Node) -> bool:
+	if not (body is CharacterBody3D):
+		return false
+	var cb := body as CharacterBody3D
+	if cb.velocity.y >= 0.0:
+		return false
+	return cb.global_position.y > global_position.y + stomp_height
