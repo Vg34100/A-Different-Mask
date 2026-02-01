@@ -130,10 +130,7 @@ func _find_camera(node: Node) -> Camera3D:
 	for child in node.get_children():
 		if child is Camera3D:
 			return child
-	var cam := node.find_child("", true, false) as Camera3D
-	if cam != null:
-		return cam
-	return null
+	return node.find_child("Camera3D", true, false) as Camera3D
 
 func _blend_camera(old_cam: Camera3D, new_cam: Camera3D) -> void:
 	if old_cam == null or new_cam == null:
