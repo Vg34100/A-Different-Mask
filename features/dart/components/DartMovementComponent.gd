@@ -31,6 +31,9 @@ var boost_timer: float = 0.0
 var hover_mode: bool = false
 var wind_active: bool = false
 var wind_lift_velocity: float = 0.0
+var hover_multiplier: float = 1.0
+var hover_mult_timer: float = 0.0
+var hover_time_base: float = 0.0
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
@@ -42,6 +45,13 @@ func _physics_process(delta: float) -> void:
 	current_cam = cam_override if cam_override != null else cam
 	if body == null or current_cam == null:
 		return
+	if hover_time_base <= 0.0:
+		hover_time_base = hover_time
+	if hover_mult_timer > 0.0:
+		hover_mult_timer = max(hover_mult_timer - delta, 0.0)
+		if hover_mult_timer <= 0.0:
+			hover_multiplier = 1.0
+			hover_time = hover_time_base
 
 	if hover_timer > 0.0 and not body.is_on_floor():
 		hover_timer -= delta
@@ -176,6 +186,11 @@ func boost_hover(extra_time: float = 2.5, refresh_full: bool = true) -> void:
 		hover_timer = max(hover_timer, hover_time) + extra_time
 	else:
 		hover_timer = max(hover_timer, 0.0) + extra_time
+
+func set_hover_multiplier(mult: float, duration: float = 2.5) -> void:
+	hover_multiplier = max(mult, 1.0)
+	hover_mult_timer = max(duration, 0.0)
+	hover_time = hover_time_base * hover_multiplier
 
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):

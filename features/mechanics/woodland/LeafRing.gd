@@ -1,6 +1,8 @@
 extends Area3D
 
 @export var extra_hover_time: float = 2.5
+@export var hover_multiplier: float = 1.6
+@export var mult_duration: float = 2.5
 @export var cooldown: float = 0.4
 
 var cooldown_timer: float = 0.0
@@ -35,6 +37,7 @@ func _on_body_entered(body: Node) -> void:
 	cooldown_timer = cooldown
 	_flash()
 	_call_dart_method(body, "boost_hover", extra_hover_time)
+	_call_dart_method(body, "set_hover_multiplier", hover_multiplier, mult_duration)
 
 func _on_area_entered(area: Area3D) -> void:
 	var body := area.get_parent()
@@ -43,23 +46,27 @@ func _on_area_entered(area: Area3D) -> void:
 	if body.is_in_group("controllable"):
 		_on_body_entered(body)
 
-func _call_dart_method(body: Node, method: StringName, arg1 = null) -> void:
+func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null) -> void:
 	if body == null:
 		return
 	var direct := body.get_node_or_null("Movement")
 	if direct != null and direct.has_method(method):
 		if arg1 == null:
 			direct.call(method)
-		else:
+		elif arg2 == null:
 			direct.call(method, arg1)
+		else:
+			direct.call(method, arg1, arg2)
 		return
 	var nodes := body.find_children("*", "Node", true, false)
 	for n in nodes:
 		if n.has_method(method):
 			if arg1 == null:
 				n.call(method)
-			else:
+			elif arg2 == null:
 				n.call(method, arg1)
+			else:
+				n.call(method, arg1, arg2)
 			return
 
 func _flash() -> void:
