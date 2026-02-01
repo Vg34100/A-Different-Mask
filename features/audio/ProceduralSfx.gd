@@ -17,7 +17,7 @@ var wind_cut: float = 0.12
 var wind_lp: float = 0.0
 
 var roll_active: bool = false
-var roll_gain: float = 0.08
+var roll_gain: float = 0.06
 var roll_lp: float = 0.0
 var roll_phase: float = 0.0
 var roll_pulse_phase: float = 0.0
@@ -70,12 +70,11 @@ func _process(delta: float) -> void:
 			sample += wind_lp
 			has_any = true
 		if roll_active:
-			var rn: float = (randf() * 2.0 - 1.0) * roll_gain
-			roll_lp = lerp(roll_lp, rn, 0.2)
-			roll_phase += TAU * 90.0 / float(mix_rate)
-			roll_pulse_phase += TAU * 4.0 / float(mix_rate)
+			roll_phase += TAU * 70.0 / float(mix_rate)
+			roll_pulse_phase += TAU * 3.2 / float(mix_rate)
 			var pulse: float = max(0.0, sin(roll_pulse_phase))
-			sample += (sin(roll_phase) * 0.15 + roll_lp) * (0.35 + pulse * 0.65)
+			var thud: float = sin(roll_phase) * 0.35
+			sample += thud * (0.2 + pulse * 0.8) * roll_gain
 			has_any = true
 		if hover_active:
 			hover_phase += TAU * 160.0 / float(mix_rate)
@@ -160,13 +159,19 @@ func play_dart_walk() -> void:
 	_play(_step(0.1, 0.4, 1.0))
 
 func start_dart_walk() -> void:
-	start_steps(0.18, 0.4, 0.03, 0.06, 0.05)
+	start_steps(0.26, 0.4, 0.03, 0.06, 0.05)
 
 func stop_dart_walk() -> void:
 	stop_steps()
 
 func play_dart_shoot() -> void:
 	_play(_snap(0.14))
+
+func play_dart_charge() -> void:
+	_play(_squish(0.16))
+
+func play_dart_boost_liftoff() -> void:
+	_play(_whoosh(0.2))
 
 func play_dart_hover_start() -> void:
 	start_hover()
@@ -185,7 +190,7 @@ func play_rock_walk() -> void:
 	_play(_step(0.14, 0.85, 1.0))
 
 func start_rock_walk() -> void:
-	start_steps(0.28, 0.85, 0.05, 0.1, 0.04)
+	start_steps(0.36, 0.85, 0.05, 0.1, 0.04)
 
 func stop_rock_walk() -> void:
 	stop_steps()
@@ -240,8 +245,8 @@ func _step(duration: float, weight: float, pitch: float) -> PackedFloat32Array:
 		var t: float = float(i) / float(total)
 		phase += TAU * (120.0 + weight * 80.0) * pitch / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.6)
-		var n: float = (randf() * 2.0 - 1.0) * 0.12
-		out[i] = (sin(phase) * 0.45 + n) * env
+		var n: float = (randf() * 2.0 - 1.0) * 0.1
+		out[i] = (sin(phase) * 0.35 + n) * env
 	return out
 
 func _punch(duration: float) -> PackedFloat32Array:
@@ -392,4 +397,17 @@ func _shimmer(duration: float) -> PackedFloat32Array:
 		p2 += TAU * 2100.0 / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.8)
 		out[i] = (sin(p1) * 0.4 + sin(p2) * 0.3) * env
+	return out
+
+func _squish(duration: float) -> PackedFloat32Array:
+	var total: int = int(mix_rate * duration)
+	var out := PackedFloat32Array()
+	out.resize(total)
+	var phase: float = 0.0
+	for i in range(total):
+		var t: float = float(i) / float(total)
+		var freq: float = lerp(240.0, 120.0, t)
+		phase += TAU * freq / float(mix_rate)
+		var env: float = pow(1.0 - t, 2.4)
+		out[i] = sin(phase) * env * 0.8
 	return out

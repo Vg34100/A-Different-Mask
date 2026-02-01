@@ -146,6 +146,7 @@ func _update_charge_and_boost(delta: float) -> void:
 
 	if Input.is_action_just_pressed("ability_charge") and charge_timer <= 0.0 and boost_timer <= 0.0 and hover_timer <= 0.0:
 		charge_timer = charge_time
+		_play_sfx("play_dart_charge")
 
 	if charge_timer > 0.0:
 		charge_timer -= delta
@@ -155,6 +156,7 @@ func _update_charge_and_boost(delta: float) -> void:
 			hover_timer = hover_time
 			body.velocity.y = boost_lift_velocity
 			_play_sfx("play_dart_boost")
+			_play_sfx("play_dart_boost_liftoff")
 
 	if boost_timer > 0.0:
 		boost_timer -= delta
