@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("camera_zoom_out"):
 		_adjust_zoom(zoom_step)
 	if spring_arm != null:
-		var lag := max(0.0, rotation_lag)
+		var lag: float = max(0.0, rotation_lag)
 		if lag <= 0.0:
 			cam_yaw = target_yaw
 			cam_pitch = target_pitch
