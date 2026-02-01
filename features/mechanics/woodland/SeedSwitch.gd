@@ -20,18 +20,12 @@ func _activate() -> void:
 	_play_sfx("play_switch_ding")
 	var target := get_node_or_null(target_path)
 	if target != null:
-		if target.has_method("set_active"):
-			target.call("set_active", false)
-		else:
-			target.visible = false
+		_set_target_state(target, false)
 	if reset_time > 0.0:
 		await get_tree().create_timer(reset_time).timeout
 		activated = false
 		if target != null:
-			if target.has_method("set_active"):
-				target.call("set_active", true)
-			else:
-				target.visible = true
+			_set_target_state(target, true)
 
 func _play_sfx(method: String) -> void:
 	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
@@ -40,3 +34,31 @@ func _play_sfx(method: String) -> void:
 	var sfx: Node = nodes[0]
 	if sfx.has_method(method):
 		sfx.call(method)
+
+func _set_target_state(target: Node, active: bool) -> void:
+	if target.has_method("set_active"):
+		target.call("set_active", active)
+		return
+	if target is StaticBody3D:
+		var body := target as StaticBody3D
+		body.visible = active
+		for child in body.get_children():
+			if child is CollisionShape3D:
+				(child as CollisionShape3D).disabled = not active
+		return
+	# Fallback for a Node3D that has a StaticBody3D child
+	if target is Node3D:
+		var body := target.find_child("*", "StaticBody3D", true, false) as StaticBody3D
+		if body != null:
+			body.visible = active
+			for child in body.get_children():
+				if child is CollisionShape3D:
+					(child as CollisionShape3D).disabled = not active
+		var mesh := target.find_child("*", "MeshInstance3D", true, false) as MeshInstance3D
+		if mesh != null:
+			mesh.visible = active
+		return
+	# Last resort: try visible if present
+	if target.has_method("set") and target.has_method("get"):
+		if target.get("visible") != null:
+			target.set("visible", active)
