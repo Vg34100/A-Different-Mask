@@ -270,11 +270,14 @@ func _respawn_mask(form_id: StringName) -> void:
 	var key: String = String(form_id)
 	if not mask_spawn_xforms.has(key):
 		return
+	_remove_existing_masks(form_id)
 	var mask: Node = mask_scene.instantiate()
 	_assign_mask(mask, form_id)
 	add_child(mask)
 	mask.global_transform = mask_spawn_xforms[key]
 	_connect_mask(mask)
+	if mask.has_method("arm_pickup"):
+		mask.call("arm_pickup", 0.35)
 
 func _disable_character_cameras(node: Node) -> void:
 	if node == null:
@@ -311,6 +314,12 @@ func _node_has_property(node: Node, prop_name: String) -> bool:
 		if prop.has("name") and prop["name"] == prop_name:
 			return true
 	return false
+
+func _remove_existing_masks(form_id: StringName) -> void:
+	var masks: Array = get_tree().get_nodes_in_group("mask_pickup")
+	for m in masks:
+		if m != null and m.get("form_id") == form_id:
+			m.queue_free()
 
 func _snap_active_to_floor() -> void:
 	if active == null:

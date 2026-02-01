@@ -4,6 +4,7 @@ signal picked_up(mask: Node)
 
 @export var form_id: StringName = &"dart"
 @export var model_scene: PackedScene = null: set = set_model_scene
+@export var pickup_grace: float = 0.25
 
 @onready var model_root: Node3D = _get_model_root()
 @onready var placeholder: Node3D = _get_placeholder()
@@ -19,6 +20,8 @@ func _ready() -> void:
 	_is_ready = true
 	_spawn_model()
 	_connect_game_manager()
+	if pickup_grace > 0.0:
+		_arm_pickup(pickup_grace)
 
 func _on_body_entered(body: Node) -> void:
 	# We only want the controlled character to pick it up.
@@ -74,3 +77,11 @@ func _connect_game_manager() -> void:
 			picked_up.connect(callable)
 	if game.has_method("_register_mask_spawn"):
 		game.call("_register_mask_spawn", self)
+
+func _arm_pickup(delay: float) -> void:
+	monitoring = false
+	await get_tree().create_timer(delay).timeout
+	monitoring = true
+
+func arm_pickup(delay: float = 0.25) -> void:
+	_arm_pickup(delay)
