@@ -7,6 +7,8 @@ extends Node
 @export var zoom_min: float = 2.5
 @export var zoom_max: float = 10.0
 @export var zoom_step: float = 0.6
+@export var stick_sens: float = 2.6
+@export var invert_stick_y: bool = false
 
 var cam_yaw: float = 0.0
 var cam_pitch: float = 0.0
@@ -38,6 +40,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		if spring_arm != null:
 			spring_arm.rotation.y = cam_yaw
 			spring_arm.rotation.x = cam_pitch
+
+func _process(delta: float) -> void:
+	var x: float = Input.get_action_strength("camera_right") - Input.get_action_strength("camera_left")
+	var y: float = Input.get_action_strength("camera_down") - Input.get_action_strength("camera_up")
+	if invert_stick_y:
+		y = -y
+
+	if absf(x) > 0.01 or absf(y) > 0.01:
+		cam_yaw -= x * stick_sens * delta
+		cam_pitch -= y * stick_sens * delta
+		cam_pitch = clamp(cam_pitch, cam_pitch_min, cam_pitch_max)
+		if spring_arm != null:
+			spring_arm.rotation.y = cam_yaw
+			spring_arm.rotation.x = cam_pitch
+
+	if Input.is_action_just_pressed("camera_zoom_in"):
+		_adjust_zoom(-zoom_step)
+	if Input.is_action_just_pressed("camera_zoom_out"):
+		_adjust_zoom(zoom_step)
 
 func _adjust_zoom(delta: float) -> void:
 	if spring_arm == null:
