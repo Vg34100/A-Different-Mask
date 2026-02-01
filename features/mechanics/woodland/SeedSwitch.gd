@@ -42,9 +42,7 @@ func _set_target_state(target: Node, active: bool) -> void:
 	if target is StaticBody3D:
 		var body := target as StaticBody3D
 		body.visible = active
-		for child in body.get_children():
-			if child is CollisionShape3D:
-				(child as CollisionShape3D).disabled = not active
+		_set_colliders_enabled(body, active)
 		return
 	# Fallback for a Node3D that has a StaticBody3D child
 	if target is Node3D:
@@ -66,9 +64,7 @@ func _set_target_state(target: Node, active: bool) -> void:
 							mesh = d as MeshInstance3D
 		if body != null:
 			body.visible = active
-			for child in body.get_children():
-				if child is CollisionShape3D:
-					(child as CollisionShape3D).disabled = not active
+			_set_colliders_enabled(body, active)
 		if mesh != null:
 			mesh.visible = active
 		return
@@ -76,3 +72,10 @@ func _set_target_state(target: Node, active: bool) -> void:
 	if target.has_method("set") and target.has_method("get"):
 		if target.get("visible") != null:
 			target.set("visible", active)
+
+func _set_colliders_enabled(node: Node, active: bool) -> void:
+	for child in node.get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).disabled = not active
+		elif child.get_child_count() > 0:
+			_set_colliders_enabled(child, active)

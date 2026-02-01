@@ -245,7 +245,11 @@ func _on_mask_picked(mask_node: Node) -> void:
 		var value = mask_node.get("form_id")
 		if value != null:
 			form_id = value
-		_register_mask_spawn(mask_node)
+		var key: String = String(form_id)
+		if mask_node.has_method("get_spawn_transform"):
+			mask_spawn_xforms[key] = mask_node.call("get_spawn_transform")
+		else:
+			mask_spawn_xforms[key] = mask_node.global_transform
 
 	mask_node.queue_free()
 	_play_sfx("play_mask_pickup")
