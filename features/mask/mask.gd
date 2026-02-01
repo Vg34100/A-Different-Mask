@@ -5,6 +5,7 @@ signal picked_up(mask: Node)
 @export var form_id: StringName = &"dart"
 @export var model_scene: PackedScene = null: set = set_model_scene
 @export var pickup_grace: float = 0.25
+@export var mask_id: StringName = &""
 
 @onready var model_root: Node3D = _get_model_root()
 @onready var placeholder: Node3D = _get_placeholder()
@@ -19,6 +20,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_is_ready = true
 	_spawn_model()
+	if mask_id == &"":
+		mask_id = StringName(String(get_path()))
 	_connect_game_manager()
 	_register_spawn_deferred()
 	if pickup_grace > 0.0:
@@ -66,6 +69,9 @@ func _get_placeholder() -> Node3D:
 
 func get_spawn_transform() -> Transform3D:
 	return spawn_transform
+
+func get_mask_id() -> StringName:
+	return mask_id
 
 func _connect_game_manager() -> void:
 	var games: Array = get_tree().get_nodes_in_group("game_manager")

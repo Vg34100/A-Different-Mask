@@ -29,6 +29,8 @@ var active_form_id: StringName = &"player"
 var form_scenes: Dictionary = {}
 var mask_models: Dictionary = {}
 var mask_spawn_xforms: Dictionary = {}
+var mask_form_by_id: Dictionary = {}
+var last_mask_id_for_form: Dictionary = {}
 var coins: int = 0
 var stars: int = 0
 var respawn_xform: Transform3D
@@ -225,11 +227,18 @@ func _register_mask_spawn(mask: Node) -> void:
 	var form_id = mask.get("form_id")
 	if form_id == null:
 		return
-	if not mask_spawn_xforms.has(String(form_id)):
-		if mask.has_method("get_spawn_transform"):
-			mask_spawn_xforms[String(form_id)] = mask.call("get_spawn_transform")
-		else:
-			mask_spawn_xforms[String(form_id)] = mask.global_transform
+	var mask_id: String = ""
+	if mask.has_method("get_mask_id"):
+		mask_id = String(mask.call("get_mask_id"))
+	elif mask.has_method("get") and mask.get("mask_id") != null:
+		mask_id = String(mask.get("mask_id"))
+	if mask_id == "":
+		mask_id = String(mask.get_path())
+	if mask.has_method("get_spawn_transform"):
+		mask_spawn_xforms[mask_id] = mask.call("get_spawn_transform")
+	else:
+		mask_spawn_xforms[mask_id] = mask.global_transform
+	mask_form_by_id[mask_id] = String(form_id)
 
 func _connect_mask(mask: Node) -> void:
 	if mask != null and mask.has_signal("picked_up"):
@@ -247,18 +256,14 @@ func _on_mask_picked(mask_node: Node) -> void:
 			form_id = value
 		if form_id == active_form_id:
 			return
-	var key: String = String(form_id)
-	var allow_update: bool = true
-	if mask_spawn_xforms.has(key):
-		var existing: Transform3D = mask_spawn_xforms[key]
-		var current: Transform3D = mask_node.call("get_spawn_transform") if mask_node.has_method("get_spawn_transform") else mask_node.global_transform
-		if existing.origin.distance_to(current.origin) > 0.5:
-			allow_update = false
-	if allow_update:
-		if mask_node.has_method("get_spawn_transform"):
-			mask_spawn_xforms[key] = mask_node.call("get_spawn_transform")
-		else:
-			mask_spawn_xforms[key] = mask_node.global_transform
+		var mask_id: String = ""
+		if mask_node.has_method("get_mask_id"):
+			mask_id = String(mask_node.call("get_mask_id"))
+		elif mask_node.has_method("get") and mask_node.get("mask_id") != null:
+			mask_id = String(mask_node.get("mask_id"))
+		if mask_id == "":
+			mask_id = String(mask_node.get_path())
+		last_mask_id_for_form[String(form_id)] = mask_id
 
 	mask_node.queue_free()
 	_play_sfx("play_mask_pickup")
@@ -276,10 +281,13 @@ func _transform_back() -> void:
 		_respawn_mask(old_form_id)
 
 func _respawn_mask(form_id: StringName) -> void:
-	var key: String = String(form_id)
-	if not mask_spawn_xforms.has(key):
+	var form_key: String = String(form_id)
+	if not last_mask_id_for_form.has(form_key):
 		return
-	var target_xform: Transform3D = mask_spawn_xforms[key]
+	var mask_id: String = String(last_mask_id_for_form[form_key])
+	if not mask_spawn_xforms.has(mask_id):
+		return
+	var target_xform: Transform3D = mask_spawn_xforms[mask_id]
 	var existing: Array = get_tree().get_nodes_in_group("mask_pickup")
 	for m in existing:
 		if m != null and m.get("form_id") == form_id:
@@ -288,6 +296,8 @@ func _respawn_mask(form_id: StringName) -> void:
 				return
 	var mask: Node = mask_scene.instantiate()
 	_assign_mask(mask, form_id)
+	if mask.has_method("set") and mask.get("mask_id") != null:
+		mask.set("mask_id", mask_id)
 	add_child(mask)
 	mask.global_transform = target_xform
 	_connect_mask(mask)
