@@ -4,6 +4,7 @@ class_name HeavySwitchMechanic
 @export var target_path: NodePath
 @export var toggle: bool = false
 @export var hold_time: float = 0.0
+@export var release_delay: float = 0.6
 @export var required_group: String = "form_rockform"
 
 var pressed: bool = false
@@ -32,8 +33,14 @@ func _on_body_exited(body: Node) -> void:
 	if toggle:
 		return
 	if body.is_in_group(required_group) and hold_time <= 0.0:
-		pressed = false
-		_set_target_active(false)
+		if release_delay <= 0.0:
+			pressed = false
+			_set_target_active(false)
+			return
+		await get_tree().create_timer(release_delay).timeout
+		if not has_overlapping_bodies():
+			pressed = false
+			_set_target_active(false)
 
 func _set_target_active(active: bool) -> void:
 	var target: Node = get_node_or_null(target_path)
