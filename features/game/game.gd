@@ -12,6 +12,8 @@ extends Node3D
 @export var camera_follow_speed: float = 10.0
 @export var camera_target_offset: Vector3 = Vector3(0, 1.2, 0)
 @export var coin_loss_on_death: int = 10
+@export var damage_knockback: float = 6.0
+@export var invuln_blink_rate: float = 0.08
 
 @onready var holder: Node3D = $CharacterHolder
 @onready var spawn: Marker3D = $Spawn
@@ -26,6 +28,7 @@ var mask_spawn_xforms: Dictionary = {}
 var coins: int = 0
 var stars: int = 0
 var respawn_xform: Transform3D
+var blink_tween: Tween
 
 signal coins_changed(count: int)
 signal stars_changed(count: int)
@@ -76,6 +79,10 @@ func _ready() -> void:
 			health.died.connect(_on_died)
 		if health.has_method("reset_full"):
 			health.call("reset_full")
+		health_changed.emit(health.get("current_hp"), health.get("max_hp"))
+
+	coins_changed.emit(coins)
+	stars_changed.emit(stars)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("transform_back"):
@@ -134,6 +141,8 @@ func set_checkpoint(xform: Transform3D) -> void:
 
 func damage_active(amount: int = 1) -> void:
 	if health != null and health.has_method("damage"):
+		_apply_knockback()
+		_start_invuln_blink()
 		health.call("damage", amount)
 
 func respawn() -> void:
@@ -144,12 +153,42 @@ func respawn() -> void:
 	_set_active(player_scene, respawn_xform, &"player")
 	if health != null and health.has_method("reset_full"):
 		health.call("reset_full")
+	_stop_blink()
 
 func _on_health_changed(current: int, max_hp: int) -> void:
 	health_changed.emit(current, max_hp)
 
 func _on_died() -> void:
 	respawn()
+
+func _apply_knockback() -> void:
+	if active == null:
+		return
+	var back: Vector3 = -active.global_transform.basis.z
+	back.y = 0.0
+	if back.length() < 0.001:
+		back = Vector3.BACK
+	back = back.normalized()
+	active.velocity += back * damage_knockback + Vector3.UP * 2.0
+
+func _start_invuln_blink() -> void:
+	_stop_blink()
+	var model: Node3D = active.get_node_or_null("Model") as Node3D
+	if model == null:
+		return
+	blink_tween = create_tween()
+	blink_tween.set_loops()
+	blink_tween.tween_property(model, "visible", false, invuln_blink_rate)
+	blink_tween.tween_property(model, "visible", true, invuln_blink_rate)
+
+func _stop_blink() -> void:
+	if blink_tween != null:
+		blink_tween.kill()
+		blink_tween = null
+	if active != null:
+		var model: Node3D = active.get_node_or_null("Model") as Node3D
+		if model != null:
+			model.visible = true
 
 func _spawn_mask(form_id: StringName) -> void:
 	var mask: Node = mask_scene.instantiate()
