@@ -76,8 +76,11 @@ func _apply_styles() -> void:
 	_style_button(back_info, Color(0.25, 0.6, 0.45))
 
 	info_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.86))
-	info_text.scroll_active = true
-	info_text.fit_content = true
+	info_text.scroll_active = false
+	info_text.fit_content = false
+	info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func _style_button(btn: Button, color: Color) -> void:
 	var sb := StyleBoxFlat.new()
@@ -105,7 +108,7 @@ func _style_button(btn: Button, color: Color) -> void:
 func _build_level_cards() -> void:
 	_level_card("Zoo (Test)", "res://features/game/Game.tscn", "res://features/player/PlayerModel.tscn", Color(0.25, 0.6, 0.45), false)
 	_level_card("Woodland", "res://features/game/world/woodland.tscn", "res://features/dart/dart.glb", Color(0.28, 0.5, 0.35), false)
-	_level_card("Volcano", "", "res://features/rockform/rockform.glb", Color(0.4, 0.25, 0.2), true)
+	_level_card("Volcano", "res://features/game/world/volcano.tscn", "res://features/rockform/rockform.glb", Color(0.4, 0.25, 0.2), false)
 
 func _level_card(title: String, scene_path: String, model_path: String, color: Color, disabled: bool) -> void:
 	var panel := PanelContainer.new()
@@ -197,6 +200,7 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(220, 200)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.own_world_3d = true
 	vp.transparent_bg = true
 	svc.add_child(vp)
 
@@ -209,21 +213,35 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 	root.add_child(light)
 
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.0, 1.8)
-	cam.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	var cam_pos := Vector3(0, 1.1, 2.1)
+	cam.transform = Transform3D(Basis(), cam_pos)
+	cam.look_at_from_position(cam_pos, Vector3(0, 1.0, 0), Vector3.UP)
 	root.add_child(cam)
 
 	var scene := load(model_path)
 	if scene is PackedScene:
 		var inst := (scene as PackedScene).instantiate()
-		if inst is Node3D:
-			root.add_child(inst)
-			var n3 := inst as Node3D
-			n3.position = Vector3(0, 0, 0)
-			n3.scale = Vector3(1.2, 1.2, 1.2)
-			rotators.append(inst)
+		var model_root := _extract_model_root(inst)
+		if model_root:
+			root.add_child(model_root)
+			model_root.position = Vector3.ZERO
+			model_root.scale = Vector3(1.6, 1.6, 1.6)
+			rotators.append(model_root)
 
 	return svc
+
+func _extract_model_root(inst: Node) -> Node3D:
+	if inst is Node3D:
+		var n3 := inst as Node3D
+		var model_child := n3.get_node_or_null("Model")
+		if model_child is Node3D:
+			var model := model_child as Node3D
+			if model.get_parent():
+				model.get_parent().remove_child(model)
+			n3.free()
+			return model
+		return n3
+	return null
 
 func _build_info_text() -> String:
 	return """
