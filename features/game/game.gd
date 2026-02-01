@@ -18,6 +18,7 @@ extends Node3D
 @export var spawn_floor_snap_height: float = 2.0
 @export var spawn_floor_max_drop: float = 6.0
 @export var spawn_floor_min_clear: float = 0.05
+@export var mask_pickup_grace: float = 0.4
 
 @onready var holder: Node3D = $CharacterHolder
 @onready var spawn: Marker3D = $Spawn
@@ -35,6 +36,7 @@ var coins: int = 0
 var stars: int = 0
 var respawn_xform: Transform3D
 var blink_tween: Tween
+var mask_pickup_timer: float = 0.0
 
 signal coins_changed(count: int)
 signal stars_changed(count: int)
@@ -100,6 +102,7 @@ func _process(delta: float) -> void:
 		return
 	var target_pos: Vector3 = active.global_position + camera_target_offset
 	camera_rig.global_position = camera_rig.global_position.lerp(target_pos, clamp(camera_follow_speed * delta, 0.0, 1.0))
+	mask_pickup_timer = max(mask_pickup_timer - delta, 0.0)
 	if health != null:
 		var invuln: float = float(health.get("invuln_timer"))
 		if invuln <= 0.0:
@@ -128,6 +131,7 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringNa
 	active.global_transform = spawn_xform
 	active.velocity = old_velocity
 	active_form_id = form_id
+	mask_pickup_timer = mask_pickup_grace
 	_snap_active_to_floor()
 
 	if not active.is_in_group("controllable"):
@@ -339,6 +343,9 @@ func _node_has_property(node: Node, prop_name: String) -> bool:
 		if prop.has("name") and prop["name"] == prop_name:
 			return true
 	return false
+
+func can_pick_mask() -> bool:
+	return mask_pickup_timer <= 0.0
 
 
 func _snap_active_to_floor() -> void:

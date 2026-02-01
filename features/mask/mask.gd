@@ -31,6 +31,11 @@ func _on_body_entered(body: Node) -> void:
 	# We only want the controlled character to pick it up.
 	# We will mark that with a group: "controllable"
 	if body.is_in_group("controllable"):
+		var games: Array = get_tree().get_nodes_in_group("game_manager")
+		if not games.is_empty():
+			var game: Node = games[0]
+			if game.has_method("can_pick_mask") and not game.call("can_pick_mask"):
+				return
 		picked_up.emit(self)
 
 func _spawn_model() -> void:
