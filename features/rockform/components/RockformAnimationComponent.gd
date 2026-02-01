@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var hspeed := Vector2(body.velocity.x, body.velocity.z).length()
-	var move_weight := clamp(hspeed / max(move_speed, 0.01), 0.0, 1.0) * (1.0 if body.is_on_floor() else 0.0)
+	var move_weight: float = clamp(hspeed / max(move_speed, 0.01), 0.0, 1.0) * (1.0 if body.is_on_floor() else 0.0)
 
 	anim_t += delta * max(hspeed, 0.05) * anim_speed_scale
 
