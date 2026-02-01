@@ -7,8 +7,6 @@ extends CharacterBody3D
 @export var fov_deg: float = 90.0
 @export var hit_cooldown: float = 1.5
 @export var stomp_bounce: float = 6.0
-@export var hit_radius: float = 0.9
-
 @onready var stomp_area: Area3D = $StompArea
 @onready var body_area: Area3D = $BodyArea
 @onready var model: Node3D = $Model
@@ -58,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, accel * delta)
 
 	move_and_slide()
-	_check_damage_radius()
+	_check_body_overlap()
 
 func _can_see_target() -> bool:
 	if target == null:
@@ -119,16 +117,17 @@ func _get_game() -> Node:
 		return null
 	return games[0]
 
-func _check_damage_radius() -> void:
-	if dead or hit_timer > 0.0 or target == null:
+func _check_body_overlap() -> void:
+	if dead or hit_timer > 0.0:
 		return
-	var offset: Vector3 = target.global_position - global_position
-	offset.y = 0.0
-	if offset.length() <= hit_radius:
-		if _is_stomp_candidate(target):
-			_on_stomped(target)
-		else:
-			_on_body_hit(target)
+	var bodies: Array = body_area.get_overlapping_bodies()
+	for b in bodies:
+		if b.is_in_group("controllable"):
+			if _is_stomp_candidate(b):
+				_on_stomped(b)
+			else:
+				_on_body_hit(b)
+			return
 
 func _is_stomp_candidate(body: Node) -> bool:
 	if not (body is CharacterBody3D):
