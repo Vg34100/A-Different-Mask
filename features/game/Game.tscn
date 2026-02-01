@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3 uid="uid://dgupos5g68ual"]
+[gd_scene load_steps=36 format=3 uid="uid://dgupos5g68ual"]
 
 [ext_resource type="Script" path="res://features/game/game.gd" id="1_ucn7y"]
 [ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="2_7lyqw"]
