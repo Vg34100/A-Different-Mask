@@ -52,6 +52,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 	cooldown_timer = cooldown
 	_flash()
+	_play_sfx("play_switch_ding")
 	if extra_hover_time > 0.0:
 		_call_dart_method(body, "boost_hover", extra_hover_time)
 	if hover_multiplier > 1.0 and mult_duration > 0.0:
@@ -118,3 +119,11 @@ func _get_or_create_material(target: MeshInstance3D) -> StandardMaterial3D:
 	var new_mat := StandardMaterial3D.new()
 	target.material_override = new_mat
 	return new_mat
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

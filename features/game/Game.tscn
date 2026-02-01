@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://dgupos5g68ual"]
+[gd_scene load_steps=31 format=3 uid="uid://dgupos5g68ual"]
 
 [ext_resource type="Script" path="res://features/game/game.gd" id="1_ucn7y"]
 [ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="2_7lyqw"]
@@ -19,11 +19,13 @@
 [ext_resource type="PackedScene" uid="uid://bgogkwwdmj3wg" path="res://features/mechanics/MovingPlatform.tscn" id="13_mplatform"]
 [ext_resource type="PackedScene" uid="uid://xovtwswy5ec3" path="res://features/mechanics/PressurePlate.tscn" id="14_plate"]
 [ext_resource type="PackedScene" uid="uid://poobvx3m8t0v" path="res://features/mechanics/BreakableProp.tscn" id="15_breakable"]
+[ext_resource type="PackedScene" uid="uid://br6ly6570utk3" path="res://features/mechanics/woodland/seed_jail.tscn" id="15_m7h2t"]
 [ext_resource type="PackedScene" uid="uid://b8yyb6osp1a5q" path="res://features/mechanics/BouncePad.tscn" id="16_bounce"]
 [ext_resource type="PackedScene" uid="uid://dphppsrui5cer" path="res://features/mechanics/woodland/WindColumn.tscn" id="17_wind"]
 [ext_resource type="PackedScene" uid="uid://v1s2w3i4t5ch" path="res://features/mechanics/woodland/SeedSwitch.tscn" id="18_seedswitch"]
 [ext_resource type="PackedScene" uid="uid://cgpqpbbvvc7b5" path="res://features/mechanics/woodland/SeedPod.tscn" id="19_seedpod"]
 [ext_resource type="PackedScene" uid="uid://ca2cwf6bmtth1" path="res://features/mechanics/woodland/LeafRing.tscn" id="20_leafring"]
+[ext_resource type="Script" path="res://features/audio/ProceduralSfx.gd" id="21_sfx"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
@@ -33,6 +35,9 @@ size = Vector3(20, 1, 20)
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.85098, 0.701961, 1)
+ambient_light_energy = 0.2
 fog_enabled = true
 fog_light_color = Color(0.827451, 0.74902, 0.643137, 1)
 fog_light_energy = 0.9
@@ -44,9 +49,6 @@ adjustment_enabled = true
 adjustment_brightness = 1.02
 adjustment_contrast = 1.08
 adjustment_saturation = 1.18
-
-[sub_resource type="BoxMesh" id="BoxMesh_seed"]
-size = Vector3(1.5, 2, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_retro"]
 shader = ExtResource("3_retro")
@@ -160,30 +162,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 0)
 target_path = NodePath("../SeedJail")
 
-[node name="SeedJail" type="Node3D" parent="World/WoodlandTest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 2)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/WoodlandTest/SeedJail"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.22549, 0, -7.04546)
-mesh = SubResource("BoxMesh_seed")
+[node name="SeedJail" parent="World/WoodlandTest" instance=ExtResource("15_m7h2t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.06565, 1, -8.22238)
 
 [node name="SeedPod" parent="World/WoodlandTest" instance=ExtResource("19_seedpod")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.6, 2.5)
 
 [node name="LeafRing" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
 transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 6.06336, 8.92671, 6.46659)
-horizontal_boost = 6.0
-horizontal_boost_time = 0.5
 
 [node name="LeafRing2" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
 transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 18.6107, 8.36471, 7.26023)
-horizontal_boost = 6.0
-horizontal_boost_time = 0.5
 
 [node name="LeafRing3" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
 transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 26.4996, 7.77923, 7.26797)
-horizontal_boost = 6.0
-horizontal_boost_time = 0.5
 
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)
@@ -201,6 +193,9 @@ model_scene = ExtResource("4_0m4rv")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")
+
+[node name="ProceduralSfx" type="Node" parent="."]
+script = ExtResource("21_sfx")
 
 [node name="CameraRig" type="Node3D" parent="."]
 

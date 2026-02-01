@@ -24,6 +24,7 @@ var jump_buffer_timer: float = 0.0
 var cam_override: Camera3D
 var current_cam: Camera3D
 @onready var model_root: Node3D = _get_model_root()
+var walk_sfx_on: bool = false
 
 func _physics_process(delta: float) -> void:
 	current_cam = cam_override if cam_override != null else cam
@@ -47,6 +48,7 @@ func _physics_process(delta: float) -> void:
 		body.velocity.y = jump_velocity
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
+		_play_sfx("play_player_jump")
 	if Input.is_action_just_released("jump") and body.velocity.y > 0.0:
 		body.velocity.y *= jump_cut
 
@@ -82,9 +84,22 @@ func _physics_process(delta: float) -> void:
 
 	if model_root != null:
 		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
+		_update_walk_sfx(hspeed)
 		if hspeed > 0.05:
 			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
+	else:
+		var hspeed2: float = Vector2(body.velocity.x, body.velocity.z).length()
+		_update_walk_sfx(hspeed2)
+
+func _update_walk_sfx(hspeed: float) -> void:
+	var should_walk: bool = body.is_on_floor() and hspeed > 0.2
+	if should_walk and not walk_sfx_on:
+		_play_sfx("start_player_walk")
+		walk_sfx_on = true
+	elif not should_walk and walk_sfx_on:
+		_play_sfx("stop_player_walk")
+		walk_sfx_on = false
 
 func _get_body() -> CharacterBody3D:
 	if body_path != NodePath(""):
@@ -105,3 +120,11 @@ func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):
 		return get_node_or_null(model_root_path) as Node3D
 	return get_node_or_null("../Model/Node") as Node3D
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

@@ -24,8 +24,17 @@ func _on_body_entered(body: Node) -> void:
 		var game: Node = _get_game()
 		if game != null and game.has_method("add_star"):
 			game.call("add_star", value)
+		_play_sfx("play_star")
 		queue_free()
 
 func _get_game() -> Node:
 	var games: Array = get_tree().get_nodes_in_group("game_manager")
 	return games[0] if games.size() > 0 else null
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

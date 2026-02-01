@@ -23,7 +23,6 @@ func _physics_process(delta: float) -> void:
 	shoot_recoil = max(shoot_recoil - delta * 10.0, 0.0)
 
 	if Input.is_action_just_pressed("ability_shoot"):
-		print("shoot pressed")
 		_try_shoot()
 
 func _try_shoot() -> void:
@@ -59,6 +58,15 @@ func _try_shoot() -> void:
 		if recoil_dir.length() > 0.001:
 			recoil_dir = recoil_dir.normalized()
 			parent_body.velocity -= recoil_dir * recoil_strength
+	_play_sfx("play_dart_shoot")
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)
 
 func _get_node3d(path: NodePath, fallback: String) -> Node3D:
 	if path != NodePath(""):

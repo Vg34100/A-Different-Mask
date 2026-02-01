@@ -28,5 +28,14 @@ func _break() -> void:
 	if mesh != null:
 		mesh.visible = false
 	$CollisionShape3D.disabled = true
+	_play_sfx("play_breakable")
 	await get_tree().create_timer(0.1).timeout
 	queue_free()
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

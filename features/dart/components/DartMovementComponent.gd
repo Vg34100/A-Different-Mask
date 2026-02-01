@@ -37,6 +37,8 @@ var hover_time_base: float = 0.0
 var ring_boost_timer: float = 0.0
 var ring_boost_dir: Vector3 = Vector3.ZERO
 var ring_boost_speed: float = 0.0
+var walk_sfx_on: bool = false
+var hover_sfx_on: bool = false
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
@@ -66,6 +68,12 @@ func _physics_process(delta: float) -> void:
 	elif body.is_on_floor():
 		hover_timer = 0.0
 	hover_mode = (hover_timer > 0.0 or wind_active) and not body.is_on_floor()
+	if hover_mode and not hover_sfx_on:
+		_play_sfx("play_dart_hover_start")
+		hover_sfx_on = true
+	elif not hover_mode and hover_sfx_on:
+		_play_sfx("play_dart_hover_stop")
+		hover_sfx_on = false
 
 	if body.is_on_floor():
 		hover_mode = false
@@ -123,9 +131,13 @@ func _physics_process(delta: float) -> void:
 
 	if model_root != null:
 		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
+		_update_walk_sfx(hspeed)
 		if hspeed > 0.05 and has_move_input:
 			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, 10.0 * delta)
+	else:
+		var hspeed2: float = Vector2(body.velocity.x, body.velocity.z).length()
+		_update_walk_sfx(hspeed2)
 
 func _update_charge_and_boost(delta: float) -> void:
 	if not body.is_on_floor():
@@ -142,6 +154,7 @@ func _update_charge_and_boost(delta: float) -> void:
 			boost_timer = boost_time
 			hover_timer = hover_time
 			body.velocity.y = boost_lift_velocity
+			_play_sfx("play_dart_boost")
 
 	if boost_timer > 0.0:
 		boost_timer -= delta
@@ -217,6 +230,23 @@ func add_horizontal_boost(strength: float = 7.5, duration: float = 0.6, directio
 	ring_boost_dir = dir
 	ring_boost_speed = strength
 	ring_boost_timer = max(duration, 0.0)
+
+func _update_walk_sfx(hspeed: float) -> void:
+	var should_walk: bool = body.is_on_floor() and hspeed > 0.2
+	if should_walk and not walk_sfx_on:
+		_play_sfx("start_dart_walk")
+		walk_sfx_on = true
+	elif not should_walk and walk_sfx_on:
+		_play_sfx("stop_dart_walk")
+		walk_sfx_on = false
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)
 
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):

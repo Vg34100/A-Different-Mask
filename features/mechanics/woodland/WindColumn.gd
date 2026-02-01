@@ -36,12 +36,14 @@ func _on_body_entered(body: Node) -> void:
 		return
 	active_body = body
 	refresh_timer = 0.0
+	_play_sfx("play_wind_start")
 	if lift_height <= 0.0:
 		base_y = global_transform.origin.y
 
 func _on_body_exited(body: Node) -> void:
 	if body == active_body:
 		_call_dart_method(active_body, "set_wind", false, 0.0)
+		_play_sfx("play_wind_stop")
 		active_body = null
 
 func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null) -> void:
@@ -86,3 +88,11 @@ func _is_within_height(body: Node) -> bool:
 func set_lift_height(value: float) -> void:
 	lift_height = value
 	_update_shape()
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

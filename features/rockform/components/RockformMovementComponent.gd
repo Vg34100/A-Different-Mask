@@ -38,6 +38,8 @@ var pound_state: int = 0 # 0 idle, 1 rising, 2 falling
 var roll_angle: float = 0.0
 
 var roll_dir: Vector3 = Vector3.ZERO
+var walk_sfx_on: bool = false
+var roll_sfx_on: bool = false
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
@@ -63,6 +65,8 @@ func _physics_process(delta: float) -> void:
 	_update_pound(delta)
 	_update_roll_group()
 
+	_update_roll_sfx()
+
 	if roll_timer <= 0.0 and roll_stun_timer <= 0.0:
 		_apply_walk_move(delta)
 	else:
@@ -77,9 +81,13 @@ func _physics_process(delta: float) -> void:
 
 	if model_root != null:
 		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
+		_update_walk_sfx(hspeed)
 		if hspeed > 0.05:
 			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
+	else:
+		var hspeed2: float = Vector2(body.velocity.x, body.velocity.z).length()
+		_update_walk_sfx(hspeed2)
 
 func _update_roll_group() -> void:
 	if body == null:
@@ -169,6 +177,7 @@ func _update_pound(delta: float) -> void:
 			pound_timer = 0.0
 			if shaker != null and shaker.has_method("shake"):
 				shaker.call("shake", pound_shake_time, pound_shake_strength)
+			_play_sfx("play_rock_slam")
 
 func _handle_roll_collisions() -> void:
 	if roll_timer <= 0.0:
@@ -215,6 +224,23 @@ func _update_pound_anim(delta: float) -> void:
 	elif roll_timer <= 0.0 and roll_stun_timer <= 0.0:
 		torso.rotation.x = lerp(torso.rotation.x, 0.0, 8.0 * delta)
 
+func _update_walk_sfx(hspeed: float) -> void:
+	var should_walk: bool = body.is_on_floor() and hspeed > 0.2 and roll_timer <= 0.0
+	if should_walk and not walk_sfx_on:
+		_play_sfx("start_rock_walk")
+		walk_sfx_on = true
+	elif not should_walk and walk_sfx_on:
+		_play_sfx("stop_rock_walk")
+		walk_sfx_on = false
+
+func _update_roll_sfx() -> void:
+	if roll_timer > 0.0 and not roll_sfx_on:
+		_play_sfx("play_rock_roll_start")
+		roll_sfx_on = true
+	elif roll_timer <= 0.0 and roll_sfx_on:
+		_play_sfx("play_rock_roll_stop")
+		roll_sfx_on = false
+
 func _get_body() -> CharacterBody3D:
 	if body_path != NodePath(""):
 		return get_node_or_null(body_path) as CharacterBody3D
@@ -245,3 +271,11 @@ func _get_shaker() -> Node:
 		return get_node_or_null(shake_path)
 	var nodes: Array = get_tree().get_nodes_in_group("camera_shake")
 	return nodes[0] if nodes.size() > 0 else null
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

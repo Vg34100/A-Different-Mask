@@ -30,6 +30,7 @@ func _physics_process(delta: float) -> void:
 			hit_area.monitoring = true
 		if anim != null and anim.has_method("trigger_punch"):
 			anim.call("trigger_punch")
+		_play_sfx("play_player_punch")
 
 func _get_area() -> Area3D:
 	if area_path != NodePath(""):
@@ -40,3 +41,11 @@ func _get_anim() -> Node:
 	if animation_path != NodePath(""):
 		return get_node_or_null(animation_path)
 	return get_node_or_null("../Animation")
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

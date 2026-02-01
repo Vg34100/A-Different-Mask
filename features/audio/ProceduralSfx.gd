@@ -29,9 +29,13 @@ var hover_phase: float = 0.0
 var step_active: bool = false
 var step_timer: float = 0.0
 var step_interval: float = 0.2
+var step_interval_var: float = 0.03
 var step_weight: float = 0.5
+var step_weight_var: float = 0.08
+var step_pitch_var: float = 0.06
 
 func _ready() -> void:
+	add_to_group("procedural_sfx")
 	player = AudioStreamPlayer.new()
 	add_child(player)
 	var gen := AudioStreamGenerator.new()
@@ -48,8 +52,10 @@ func _process(delta: float) -> void:
 	if step_active:
 		step_timer -= delta
 		if step_timer <= 0.0:
-			step_timer = step_interval
-			_play(_step(0.1, step_weight))
+			var w: float = clamp(step_weight + randf_range(-step_weight_var, step_weight_var), 0.2, 1.0)
+			var p: float = 1.0 + randf_range(-step_pitch_var, step_pitch_var)
+			_play(_step(0.1, w, p))
+			step_timer = max(0.05, step_interval + randf_range(-step_interval_var, step_interval_var))
 	var frames: int = playback.get_frames_available()
 	while frames > 0:
 		var sample: float = 0.0
@@ -115,9 +121,12 @@ func stop_hover() -> void:
 func toggle_hover() -> void:
 	hover_active = not hover_active
 
-func start_steps(interval: float, weight: float) -> void:
+func start_steps(interval: float, weight: float, interval_var: float = 0.03, weight_var: float = 0.08, pitch_var: float = 0.06) -> void:
 	step_interval = max(0.08, interval)
 	step_weight = clamp(weight, 0.2, 1.0)
+	step_interval_var = max(0.0, interval_var)
+	step_weight_var = max(0.0, weight_var)
+	step_pitch_var = max(0.0, pitch_var)
 	step_timer = 0.0
 	step_active = true
 
@@ -126,13 +135,13 @@ func stop_steps() -> void:
 
 # Player
 func play_player_walk() -> void:
-	_play(_step(0.1, 0.55))
+	_play(_step(0.1, 0.55, 1.0))
 
-func toggle_player_walk() -> void:
-	if step_active:
-		stop_steps()
-	else:
-		start_steps(0.22, 0.55)
+func start_player_walk() -> void:
+	start_steps(0.22, 0.55, 0.04, 0.08, 0.06)
+
+func stop_player_walk() -> void:
+	stop_steps()
 
 func play_player_punch() -> void:
 	_play(_punch(0.16))
@@ -148,13 +157,13 @@ func play_player_damage() -> void:
 
 # Dart
 func play_dart_walk() -> void:
-	_play(_step(0.1, 0.4))
+	_play(_step(0.1, 0.4, 1.0))
 
-func toggle_dart_walk() -> void:
-	if step_active:
-		stop_steps()
-	else:
-		start_steps(0.18, 0.4)
+func start_dart_walk() -> void:
+	start_steps(0.18, 0.4, 0.03, 0.06, 0.05)
+
+func stop_dart_walk() -> void:
+	stop_steps()
 
 func play_dart_shoot() -> void:
 	_play(_snap(0.14))
@@ -173,13 +182,13 @@ func play_dart_damage() -> void:
 
 # Rockform
 func play_rock_walk() -> void:
-	_play(_step(0.14, 0.85))
+	_play(_step(0.14, 0.85, 1.0))
 
-func toggle_rock_walk() -> void:
-	if step_active:
-		stop_steps()
-	else:
-		start_steps(0.28, 0.85)
+func start_rock_walk() -> void:
+	start_steps(0.28, 0.85, 0.05, 0.1, 0.04)
+
+func stop_rock_walk() -> void:
+	stop_steps()
 
 func play_rock_roll_start() -> void:
 	start_roll()
@@ -194,8 +203,11 @@ func play_rock_damage() -> void:
 	_play(_crack_thud(0.2))
 
 # Mechanics
-func play_wind_toggle() -> void:
-	toggle_wind()
+func play_wind_start() -> void:
+	start_wind()
+
+func play_wind_stop() -> void:
+	stop_wind()
 
 func play_switch_ding() -> void:
 	_play(_bell(0.18, 900.0, 1300.0))
@@ -219,14 +231,14 @@ func play_star() -> void:
 	_play(_bell(0.25, 1200.0, 1600.0))
 
 # Building blocks
-func _step(duration: float, weight: float) -> PackedFloat32Array:
+func _step(duration: float, weight: float, pitch: float) -> PackedFloat32Array:
 	var total: int = int(mix_rate * duration)
 	var out := PackedFloat32Array()
 	out.resize(total)
 	var phase: float = 0.0
 	for i in range(total):
 		var t: float = float(i) / float(total)
-		phase += TAU * (120.0 + weight * 80.0) / float(mix_rate)
+		phase += TAU * (120.0 + weight * 80.0) * pitch / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.6)
 		var n: float = (randf() * 2.0 - 1.0) * 0.12
 		out[i] = (sin(phase) * 0.45 + n) * env

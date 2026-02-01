@@ -26,6 +26,7 @@ func _spawn_platform() -> void:
 	if platform_scene == null:
 		return
 	cooldown_timer = cooldown
+	_play_sfx("play_seed_summon")
 	var p: Node = platform_scene.instantiate()
 	var parent: Node = get_parent()
 	if parent == null:
@@ -36,3 +37,11 @@ func _spawn_platform() -> void:
 		p.global_transform = Transform3D(p.global_transform.basis, pos)
 	if p.has_method("set_lifetime"):
 		p.call("set_lifetime", active_time)
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

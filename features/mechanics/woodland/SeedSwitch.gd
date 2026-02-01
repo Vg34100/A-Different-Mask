@@ -17,6 +17,7 @@ func _on_area_entered(area: Area3D) -> void:
 
 func _activate() -> void:
 	activated = true
+	_play_sfx("play_switch_ding")
 	var target := get_node_or_null(target_path)
 	if target != null:
 		if target.has_method("set_active"):
@@ -31,3 +32,11 @@ func _activate() -> void:
 				target.call("set_active", true)
 			else:
 				target.visible = true
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

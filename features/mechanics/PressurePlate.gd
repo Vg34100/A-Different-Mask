@@ -17,9 +17,11 @@ func _on_body_entered(body: Node) -> void:
 	if toggle:
 		pressed = not pressed
 		_set_target_active(pressed)
+		_play_sfx("play_switch_ding")
 		return
 	pressed = true
 	_set_target_active(true)
+	_play_sfx("play_switch_ding")
 	if hold_time > 0.0:
 		await get_tree().create_timer(hold_time).timeout
 		pressed = false
@@ -42,3 +44,11 @@ func _set_target_active(active: bool) -> void:
 		target.call("activate")
 	elif target.has_method("deactivate") and not active:
 		target.call("deactivate")
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)

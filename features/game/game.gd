@@ -111,6 +111,7 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringNa
 	var old_active: CharacterBody3D = active
 	var old_velocity: Vector3 = Vector3.ZERO
 	var old_form_id: StringName = active_form_id
+	_stop_all_sfx_loops()
 	if old_active != null:
 		old_velocity = old_active.velocity
 		old_active.queue_free()
@@ -148,6 +149,7 @@ func damage_active(amount: int = 1) -> void:
 		_apply_knockback()
 		_start_invuln_blink()
 		health.call("damage", amount)
+		_play_damage_sfx()
 
 func respawn() -> void:
 	if active == null:
@@ -238,6 +240,7 @@ func _on_mask_picked(mask_node: Node) -> void:
 		_register_mask_spawn(mask_node)
 
 	mask_node.queue_free()
+	_play_sfx("play_mask_pickup")
 	_spawn_form(form_id, spawn_xform)
 
 func _transform_back() -> void:
@@ -246,6 +249,7 @@ func _transform_back() -> void:
 
 	var spawn_xform: Transform3D = active.global_transform
 	var old_form_id: StringName = active_form_id
+	_play_sfx("play_player_revert")
 	_spawn_player(spawn_xform)
 	if old_form_id != &"player":
 		_respawn_mask(old_form_id)
@@ -295,3 +299,30 @@ func _node_has_property(node: Node, prop_name: String) -> bool:
 		if prop.has("name") and prop["name"] == prop_name:
 			return true
 	return false
+
+func _stop_all_sfx_loops() -> void:
+	_play_sfx("stop_player_walk")
+	_play_sfx("stop_dart_walk")
+	_play_sfx("stop_rock_walk")
+	_play_sfx("play_dart_hover_stop")
+	_play_sfx("play_rock_roll_stop")
+	_play_sfx("play_wind_stop")
+
+func _play_sfx(method: String) -> void:
+	var nodes: Array = get_tree().get_nodes_in_group("procedural_sfx")
+	if nodes.is_empty():
+		return
+	var sfx: Node = nodes[0]
+	if sfx.has_method(method):
+		sfx.call(method)
+
+func _play_damage_sfx() -> void:
+	match active_form_id:
+		&"player":
+			_play_sfx("play_player_damage")
+		&"dart":
+			_play_sfx("play_dart_damage")
+		&"rockform":
+			_play_sfx("play_rock_damage")
+		_:
+			_play_sfx("play_player_damage")
