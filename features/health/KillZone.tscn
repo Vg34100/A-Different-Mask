@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://r1v5n0m7k9w2a"]
 
-[ext_resource type="Script" path="res://features/game/KillZone.gd" id="1_kz"]
+[ext_resource type="Script" path="res://features/health/KillZone.gd" id="1_kz"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kz"]
 size = Vector3(10, 1, 10)

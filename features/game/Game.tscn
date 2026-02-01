@@ -1,21 +1,21 @@
-[gd_scene load_steps=20 format=3 uid="uid://dgupos5g68ual"]
+[gd_scene load_steps=21 format=3 uid="uid://dgupos5g68ual"]
 
 [ext_resource type="Script" path="res://features/game/game.gd" id="1_ucn7y"]
 [ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="2_7lyqw"]
 [ext_resource type="PackedScene" uid="uid://clumsjmuo3gav" path="res://features/game/simple_platform.tscn" id="2_x4m3u"]
 [ext_resource type="PackedScene" uid="uid://duwmeul7nddwf" path="res://features/dart/dartmask.glb" id="3_aqo60"]
-[ext_resource type="PackedScene" uid="uid://cw64n6mmlw1a4" path="res://features/game/Coin.tscn" id="3_axsek"]
+[ext_resource type="PackedScene" uid="uid://cw64n6mmlw1a4" path="res://features/collectibles/Coin.tscn" id="3_axsek"]
 [ext_resource type="Shader" path="res://features/_shared/shaders/retro_post.gdshader" id="3_retro"]
 [ext_resource type="PackedScene" uid="uid://dyq0qa3xu71pk" path="res://features/rockform/rockformmask.glb" id="4_0m4rv"]
-[ext_resource type="PackedScene" uid="uid://d3l1x8m4a7taf" path="res://features/game/Star.tscn" id="4_nxk6r"]
+[ext_resource type="PackedScene" uid="uid://d3l1x8m4a7taf" path="res://features/collectibles/Star.tscn" id="4_nxk6r"]
 [ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="5_camorbit"]
 [ext_resource type="Script" path="res://features/_shared/components/CameraShake.gd" id="6_shake"]
-[ext_resource type="Script" path="res://features/_shared/components/HealthComponent.gd" id="7_health"]
+[ext_resource type="Script" path="res://features/health/HealthComponent.gd" id="7_health"]
 [ext_resource type="PackedScene" uid="uid://c8e2m5w7h4r3b" path="res://features/game/HUD.tscn" id="8_hud"]
-[ext_resource type="PackedScene" path="res://features/game/DamageZone.tscn" id="9_damage"]
-[ext_resource type="PackedScene" uid="uid://b2f0h7uax1q3w" path="res://features/game/Checkpoint.tscn" id="10_checkpoint"]
-[ext_resource type="PackedScene" uid="uid://claobrx7chf07" path="res://features/game/KillZone.tscn" id="11_killzone"]
-[ext_resource type="PackedScene" path="res://features/game/Chaser.tscn" id="12_chaser"]
+[ext_resource type="PackedScene" path="res://features/health/DamageZone.tscn" id="9_damage"]
+[ext_resource type="PackedScene" uid="uid://b2f0h7uax1q3w" path="res://features/checkpoint/Checkpoint.tscn" id="10_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://claobrx7chf07" path="res://features/health/KillZone.tscn" id="11_killzone"]
+[ext_resource type="PackedScene" uid="uid://bghx141bjcy4" path="res://features/enemies/Chaser.tscn" id="12_chaser"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
@@ -112,6 +112,13 @@ transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, -8, 0)
 
 [node name="Chaser" parent="World" instance=ExtResource("12_chaser")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.5, 4.5)
+move_speed = null
+accel = null
+gravity = null
+detection_range = null
+fov_deg = null
+hit_cooldown = null
+stomp_bounce = null
 
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)

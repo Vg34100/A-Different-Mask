@@ -1,29 +1,40 @@
-[gd_scene load_steps=5 format=3 uid="uid://bghx141bjcy4"]
+[gd_scene load_steps=6 format=3 uid="uid://bghx141bjcy4"]
 
-[ext_resource type="Script" path="res://features/game/Chaser.gd" id="1_chaser"]
+[ext_resource type="Script" path="res://features/enemies/Chaser.gd" id="1_chaser"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_enemy"]
-size = Vector3(1, 0.8, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_enemy"]
-size = Vector3(1, 0.8, 1)
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_37f8h"]
+size = Vector3(1.2, 1, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stomp"]
 size = Vector3(0.6, 0.2, 0.6)
 
 [node name="Chaser" type="CharacterBody3D"]
 script = ExtResource("1_chaser")
+move_speed = null
+accel = null
+gravity = null
+detection_range = null
+fov_deg = null
+hit_cooldown = null
+stomp_bounce = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000622392, -0.00314713, -0.000603199)
 shape = SubResource("BoxShape3D_enemy")
 
 [node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00124365, 0, -0.00277388)
 mesh = SubResource("BoxMesh_enemy")
 
 [node name="BodyArea" type="Area3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BodyArea"]
-shape = SubResource("BoxShape3D_enemy")
+shape = SubResource("BoxShape3D_37f8h")
 
 [node name="StompArea" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)

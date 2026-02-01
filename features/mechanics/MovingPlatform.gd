@@ -1,0 +1,19 @@
+extends Node3D
+
+@export var move_offset: Vector3 = Vector3(0, 2, 0)
+@export var move_time: float = 2.0
+@export var rotate_speed_deg: Vector3 = Vector3(0, 30, 0)
+
+var base_pos: Vector3
+var t: float = 0.0
+
+func _ready() -> void:
+	base_pos = global_position
+
+func _process(delta: float) -> void:
+	t += delta
+	var phase: float = 0.0
+	if move_time > 0.0:
+		phase = (sin((t / move_time) * TAU) * 0.5) + 0.5
+	global_position = base_pos + move_offset * phase
+	rotation_degrees += rotate_speed_deg * delta

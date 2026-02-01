@@ -14,7 +14,7 @@ generator_parameters={
 
 [deps]
 
-source_file="res://features/game/star_0.png"
+source_file="res://features/collectibles/star_0.png"
 dest_files=["res://.godot/imported/star_0.png-a8981732d815d109607af219262f8564.s3tc.ctex"]
 
 [params]

@@ -8,7 +8,7 @@ path="res://.godot/imported/coins.glb-b9a2974c71e11b8b4fe62bab7c51d29d.scn"
 
 [deps]
 
-source_file="res://features/game/coins.glb"
+source_file="res://features/collectibles/coins.glb"
 dest_files=["res://.godot/imported/coins.glb-b9a2974c71e11b8b4fe62bab7c51d29d.scn"]
 
 [params]

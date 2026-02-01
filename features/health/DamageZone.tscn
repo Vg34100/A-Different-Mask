@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://p9v2w7n3k6a1c"]
 
-[ext_resource type="Script" path="res://features/game/DamageZone.gd" id="1_dz"]
+[ext_resource type="Script" path="res://features/health/DamageZone.gd" id="1_dz"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dz"]
 size = Vector3(2, 1, 2)

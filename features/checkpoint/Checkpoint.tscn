@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://b2f0h7t9x1q3w"]
 
-[ext_resource type="Script" path="res://features/game/Checkpoint.gd" id="1_cp"]
+[ext_resource type="Script" path="res://features/checkpoint/Checkpoint.gd" id="1_cp"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_cp"]
 height = 0.4

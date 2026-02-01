@@ -8,7 +8,7 @@ path="res://.godot/imported/star.glb-135edcfd16ef30c5811e13da429d2b7e.scn"
 
 [deps]
 
-source_file="res://features/game/star.glb"
+source_file="res://features/collectibles/star.glb"
 dest_files=["res://.godot/imported/star.glb-135edcfd16ef30c5811e13da429d2b7e.scn"]
 
 [params]

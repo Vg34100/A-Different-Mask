@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3 uid="uid://p6b5n4m3v2c1x"]
+
+[ext_resource type="Script" path="res://features/mechanics/BreakableProp.gd" id="1_bp"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_bp"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bp"]
+size = Vector3(1, 1, 1)
+
+[node name="BreakableProp" type="StaticBody3D"]
+script = ExtResource("1_bp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_bp")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_bp")
+
+[node name="HitArea" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitArea"]
+shape = SubResource("BoxShape3D_bp")

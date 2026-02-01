@@ -1,0 +1,43 @@
+extends Area3D
+
+@export var target_path: NodePath
+@export var toggle: bool = false
+@export var hold_time: float = 0.0
+
+var pressed: bool = false
+
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+func _on_body_entered(body: Node) -> void:
+	if not body.is_in_group("controllable"):
+		return
+	if toggle:
+		pressed = not pressed
+		_set_target_active(pressed)
+		return
+	pressed = true
+	_set_target_active(true)
+	if hold_time > 0.0:
+		await get_tree().create_timer(hold_time).timeout
+		pressed = false
+		_set_target_active(false)
+
+func _on_body_exited(body: Node) -> void:
+	if toggle:
+		return
+	if body.is_in_group("controllable") and hold_time <= 0.0:
+		pressed = false
+		_set_target_active(false)
+
+func _set_target_active(active: bool) -> void:
+	var target := get_node_or_null(target_path)
+	if target == null:
+		return
+	if target.has_method("set_active"):
+		target.call("set_active", active)
+	elif target.has_method("activate") and active:
+		target.call("activate")
+	elif target.has_method("deactivate") and not active:
+		target.call("deactivate")

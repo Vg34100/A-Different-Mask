@@ -14,7 +14,7 @@ generator_parameters={
 
 [deps]
 
-source_file="res://features/game/coins_0.png"
+source_file="res://features/collectibles/coins_0.png"
 dest_files=["res://.godot/imported/coins_0.png-128b04e8048f128e42a377209198fb8a.s3tc.ctex"]
 
 [params]
