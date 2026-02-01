@@ -16,7 +16,7 @@ func _ready() -> void:
 	_add_label("Dart")
 	_add_button("Walk (toggle)", func(): _toggle("dart"))
 	_add_button("Shoot", func(): sfx.play_dart_shoot())
-	_add_button("Charge", func(): sfx.play_dart_charge())
+	_add_button("Charge (toggle)", func(): sfx.toggle_charge())
 	_add_button("Lift Off", func(): sfx.play_dart_boost_liftoff())
 	_add_button("Hover (toggle)", func(): sfx.toggle_hover())
 	_add_button("Boost", func(): sfx.play_dart_boost())

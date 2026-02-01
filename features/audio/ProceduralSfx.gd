@@ -18,13 +18,16 @@ var wind_lp: float = 0.0
 
 var roll_active: bool = false
 var roll_gain: float = 0.06
-var roll_lp: float = 0.0
 var roll_phase: float = 0.0
 var roll_pulse_phase: float = 0.0
 
 var hover_active: bool = false
 var hover_gain: float = 0.03
 var hover_phase: float = 0.0
+
+var charge_active: bool = false
+var charge_gain: float = 0.06
+var charge_phase: float = 0.0
 
 var step_active: bool = false
 var step_timer: float = 0.0
@@ -82,6 +85,11 @@ func _process(delta: float) -> void:
 			var hn: float = (randf() * 2.0 - 1.0) * hover_gain
 			sample += tone * 0.25 + hn * 0.15
 			has_any = true
+		if charge_active:
+			charge_phase += TAU * 140.0 / float(mix_rate)
+			var cp: float = (sin(charge_phase) * 0.5 + 0.5)
+			sample += sin(charge_phase) * charge_gain * (0.4 + cp * 0.6)
+			has_any = true
 		if not has_any:
 			break
 		var s: float = sample * master_gain
@@ -120,6 +128,15 @@ func stop_hover() -> void:
 func toggle_hover() -> void:
 	hover_active = not hover_active
 
+func start_charge() -> void:
+	charge_active = true
+
+func stop_charge() -> void:
+	charge_active = false
+
+func toggle_charge() -> void:
+	charge_active = not charge_active
+
 func start_steps(interval: float, weight: float, interval_var: float = 0.03, weight_var: float = 0.08, pitch_var: float = 0.06) -> void:
 	step_interval = max(0.08, interval)
 	step_weight = clamp(weight, 0.2, 1.0)
@@ -137,7 +154,7 @@ func play_player_walk() -> void:
 	_play(_step(0.1, 0.55, 1.0))
 
 func start_player_walk() -> void:
-	start_steps(0.22, 0.55, 0.04, 0.08, 0.06)
+	start_steps(0.28, 0.55, 0.05, 0.08, 0.05)
 
 func stop_player_walk() -> void:
 	stop_steps()
@@ -159,7 +176,7 @@ func play_dart_walk() -> void:
 	_play(_step(0.1, 0.4, 1.0))
 
 func start_dart_walk() -> void:
-	start_steps(0.26, 0.4, 0.03, 0.06, 0.05)
+	start_steps(0.34, 0.4, 0.04, 0.06, 0.05)
 
 func stop_dart_walk() -> void:
 	stop_steps()
@@ -168,7 +185,10 @@ func play_dart_shoot() -> void:
 	_play(_snap(0.14))
 
 func play_dart_charge() -> void:
-	_play(_squish(0.16))
+	start_charge()
+
+func play_dart_charge_stop() -> void:
+	stop_charge()
 
 func play_dart_boost_liftoff() -> void:
 	_play(_whoosh(0.2))
@@ -190,7 +210,7 @@ func play_rock_walk() -> void:
 	_play(_step(0.14, 0.85, 1.0))
 
 func start_rock_walk() -> void:
-	start_steps(0.36, 0.85, 0.05, 0.1, 0.04)
+	start_steps(0.48, 0.85, 0.06, 0.1, 0.04)
 
 func stop_rock_walk() -> void:
 	stop_steps()
@@ -245,8 +265,8 @@ func _step(duration: float, weight: float, pitch: float) -> PackedFloat32Array:
 		var t: float = float(i) / float(total)
 		phase += TAU * (120.0 + weight * 80.0) * pitch / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.6)
-		var n: float = (randf() * 2.0 - 1.0) * 0.1
-		out[i] = (sin(phase) * 0.35 + n) * env
+		var n: float = (randf() * 2.0 - 1.0) * 0.06
+		out[i] = (sin(phase) * 0.22 + n) * env
 	return out
 
 func _punch(duration: float) -> PackedFloat32Array:

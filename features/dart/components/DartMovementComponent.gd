@@ -39,6 +39,7 @@ var ring_boost_dir: Vector3 = Vector3.ZERO
 var ring_boost_speed: float = 0.0
 var walk_sfx_on: bool = false
 var hover_sfx_on: bool = false
+var charge_sfx_on: bool = false
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
@@ -142,11 +143,15 @@ func _physics_process(delta: float) -> void:
 func _update_charge_and_boost(delta: float) -> void:
 	if not body.is_on_floor():
 		charge_timer = 0.0
+		if charge_sfx_on:
+			_play_sfx("play_dart_charge_stop")
+			charge_sfx_on = false
 		return
 
 	if Input.is_action_just_pressed("ability_charge") and charge_timer <= 0.0 and boost_timer <= 0.0 and hover_timer <= 0.0:
 		charge_timer = charge_time
 		_play_sfx("play_dart_charge")
+		charge_sfx_on = true
 
 	if charge_timer > 0.0:
 		charge_timer -= delta
@@ -155,6 +160,9 @@ func _update_charge_and_boost(delta: float) -> void:
 			boost_timer = boost_time
 			hover_timer = hover_time
 			body.velocity.y = boost_lift_velocity
+			if charge_sfx_on:
+				_play_sfx("play_dart_charge_stop")
+				charge_sfx_on = false
 			_play_sfx("play_dart_boost")
 			_play_sfx("play_dart_boost_liftoff")
 
