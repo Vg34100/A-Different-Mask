@@ -1,4 +1,5 @@
 extends Area3D
+class_name WoodlandWindColumn
 
 @export var lift_velocity: float = 6.5
 @export var refresh_rate: float = 0.1

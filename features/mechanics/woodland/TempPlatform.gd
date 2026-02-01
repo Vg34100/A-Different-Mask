@@ -1,4 +1,5 @@
 extends StaticBody3D
+class_name WoodlandTempPlatform
 
 @export var life_time: float = 5.0
 @export var blink_time: float = 1.2

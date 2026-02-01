@@ -1,4 +1,5 @@
 extends Node3D
+class_name MovingPlatformMechanic
 
 @export var move_offset: Vector3 = Vector3(0, 2, 0)
 @export var move_time: float = 2.0

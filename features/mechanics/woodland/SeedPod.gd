@@ -1,4 +1,5 @@
 extends Area3D
+class_name WoodlandSeedPod
 
 @export var platform_scene: PackedScene
 @export var spawn_offset: Vector3 = Vector3(0, 1.2, 0)

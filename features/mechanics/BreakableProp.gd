@@ -1,4 +1,5 @@
 extends StaticBody3D
+class_name BreakablePropMechanic
 
 @export var break_on_groups: Array[String] = ["damage_projectile", "damage_roll", "damage_punch"]
 

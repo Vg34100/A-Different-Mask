@@ -1,4 +1,5 @@
 extends Area3D
+class_name PressurePlateMechanic
 
 @export var target_path: NodePath
 @export var toggle: bool = false

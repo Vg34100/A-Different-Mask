@@ -1,4 +1,5 @@
 extends Area3D
+class_name BouncePadMechanic
 
 @export var bounce_strength: float = 10.0
 

@@ -63,6 +63,10 @@ transform_back={
 ]
 }
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/mechanic_gizmos/plugin.gd")
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

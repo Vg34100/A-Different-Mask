@@ -1,4 +1,5 @@
 extends Area3D
+class_name WoodlandLeafRing
 
 @export var extra_hover_time: float = 0.0
 @export var hover_multiplier: float = 1.0

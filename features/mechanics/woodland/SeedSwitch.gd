@@ -1,4 +1,5 @@
 extends Area3D
+class_name WoodlandSeedSwitch
 
 @export var target_path: NodePath
 @export var reset_time: float = 0.0
