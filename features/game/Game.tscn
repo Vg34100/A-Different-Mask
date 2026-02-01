@@ -20,19 +20,16 @@
 [ext_resource type="PackedScene" uid="uid://xovtwswy5ec3" path="res://features/mechanics/PressurePlate.tscn" id="14_plate"]
 [ext_resource type="PackedScene" uid="uid://poobvx3m8t0v" path="res://features/mechanics/BreakableProp.tscn" id="15_breakable"]
 [ext_resource type="PackedScene" uid="uid://b8yyb6osp1a5q" path="res://features/mechanics/BouncePad.tscn" id="16_bounce"]
-[ext_resource type="PackedScene" uid="uid://w1i2n3d4c5o6l" path="res://features/mechanics/woodland/WindColumn.tscn" id="17_wind"]
+[ext_resource type="PackedScene" uid="uid://dphppsrui5cer" path="res://features/mechanics/woodland/WindColumn.tscn" id="17_wind"]
 [ext_resource type="PackedScene" uid="uid://v1s2w3i4t5ch" path="res://features/mechanics/woodland/SeedSwitch.tscn" id="18_seedswitch"]
-[ext_resource type="PackedScene" uid="uid://s33dp0d0001" path="res://features/mechanics/woodland/SeedPod.tscn" id="19_seedpod"]
-[ext_resource type="PackedScene" uid="uid://l3afring0001" path="res://features/mechanics/woodland/LeafRing.tscn" id="20_leafring"]
+[ext_resource type="PackedScene" uid="uid://cgpqpbbvvc7b5" path="res://features/mechanics/woodland/SeedPod.tscn" id="19_seedpod"]
+[ext_resource type="PackedScene" uid="uid://ca2cwf6bmtth1" path="res://features/mechanics/woodland/LeafRing.tscn" id="20_leafring"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0v1a8"]
 size = Vector3(20, 1, 20)
-
-[sub_resource type="BoxMesh" id="BoxMesh_seed"]
-size = Vector3(1.5, 2, 1.5)
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -47,6 +44,9 @@ adjustment_enabled = true
 adjustment_brightness = 1.02
 adjustment_contrast = 1.08
 adjustment_saturation = 1.18
+
+[sub_resource type="BoxMesh" id="BoxMesh_seed"]
+size = Vector3(1.5, 2, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_retro"]
 shader = ExtResource("3_retro")
@@ -64,7 +64,7 @@ script = ExtResource("1_ucn7y")
 [node name="World" type="Node3D" parent="."]
 
 [node name="StaticBody3D" parent="World" instance=ExtResource("2_x4m3u")]
-transform = Transform3D(4, 0, 0, 0, 0.1, 0, 0, 0, 4, 0, -0.5, 0)
+transform = Transform3D(9, 0, 0, 0, 0.1, 0, 0, 0, 9, 0, -0.5, 0)
 
 [node name="StaticBody3D2" type="StaticBody3D" parent="World"]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -8.77833, 1.4911, -3.07634)
@@ -82,6 +82,17 @@ transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -3.82048, 2.52728, 4.74
 mesh = SubResource("BoxMesh_v01k5")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/StaticBody3D3"]
+shape = SubResource("BoxShape3D_0v1a8")
+
+[node name="StaticBody3D5" type="StaticBody3D" parent="World"]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 16.3764, 2.52728, 4.74211)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/StaticBody3D5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.4603, 0, 0)
+mesh = SubResource("BoxMesh_v01k5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/StaticBody3D5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.5061, 0, 0)
 shape = SubResource("BoxShape3D_0v1a8")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="World"]
@@ -129,7 +140,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1, 0)
 rotate_speed_deg = Vector3(0, 20, 0)
 
 [node name="PressurePlate" parent="World" instance=ExtResource("14_plate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.53235, 0.1, 5.7473)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9718, 0.1, 5.7473)
 target_path = NodePath("../MovingPlatform")
 toggle = true
 
@@ -137,7 +148,7 @@ toggle = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.5, 2.5)
 
 [node name="BouncePad" parent="World" instance=ExtResource("16_bounce")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.30831, 0.1, -2.41397)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45964, 0.1, -5.49198)
 
 [node name="WoodlandTest" type="Node3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
@@ -150,16 +161,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 0)
 target_path = NodePath("../SeedJail")
 
 [node name="SeedJail" type="Node3D" parent="World/WoodlandTest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.0, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 2)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/WoodlandTest/SeedJail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.22549, 0, -7.04546)
 mesh = SubResource("BoxMesh_seed")
 
 [node name="SeedPod" parent="World/WoodlandTest" instance=ExtResource("19_seedpod")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.6, 2.5)
 
 [node name="LeafRing" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 4)
+transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 6.06336, 8.92671, 6.46659)
+horizontal_boost = 6.0
+horizontal_boost_time = 0.5
+
+[node name="LeafRing2" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
+transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 18.6107, 8.36471, 7.26023)
+horizontal_boost = 6.0
+horizontal_boost_time = 0.5
+
+[node name="LeafRing3" parent="World/WoodlandTest" instance=ExtResource("20_leafring")]
+transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.45461, 26.4996, 7.77923, 7.26797)
+horizontal_boost = 6.0
+horizontal_boost_time = 0.5
 
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)
