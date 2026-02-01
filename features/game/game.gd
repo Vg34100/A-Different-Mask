@@ -270,11 +270,17 @@ func _respawn_mask(form_id: StringName) -> void:
 	var key: String = String(form_id)
 	if not mask_spawn_xforms.has(key):
 		return
-	_remove_existing_masks(form_id)
+	var target_xform: Transform3D = mask_spawn_xforms[key]
+	var existing: Array = get_tree().get_nodes_in_group("mask_pickup")
+	for m in existing:
+		if m != null and m.get("form_id") == form_id:
+			var pos: Vector3 = (m as Node3D).global_transform.origin
+			if pos.distance_to(target_xform.origin) < 0.2:
+				return
 	var mask: Node = mask_scene.instantiate()
 	_assign_mask(mask, form_id)
 	add_child(mask)
-	mask.global_transform = mask_spawn_xforms[key]
+	mask.global_transform = target_xform
 	_connect_mask(mask)
 	if mask.has_method("arm_pickup"):
 		mask.call("arm_pickup", 0.35)
@@ -315,11 +321,6 @@ func _node_has_property(node: Node, prop_name: String) -> bool:
 			return true
 	return false
 
-func _remove_existing_masks(form_id: StringName) -> void:
-	var masks: Array = get_tree().get_nodes_in_group("mask_pickup")
-	for m in masks:
-		if m != null and m.get("form_id") == form_id:
-			m.queue_free()
 
 func _snap_active_to_floor() -> void:
 	if active == null:
