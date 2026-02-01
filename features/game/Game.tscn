@@ -192,13 +192,13 @@ transform = Transform3D(-6.74631e-08, 1, 0, -1.54338, -4.37114e-08, 0, 0, 0, 1.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -12)
 
 [node name="CrackedWall" parent="World/VolcanoTest" instance=ExtResource("22_cwall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -6.1944)
 
 [node name="FragileFloor" parent="World/VolcanoTest" instance=ExtResource("23_ffloor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.15, -5.81454)
 
 [node name="LavaFloor" parent="World/VolcanoTest" instance=ExtResource("24_lava")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3057, 0.2, -0.859908)
 
 [node name="HeavyGate" parent="World/VolcanoTest" instance=ExtResource("26_hgate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4)

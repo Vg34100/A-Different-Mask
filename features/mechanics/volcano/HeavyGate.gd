@@ -5,7 +5,8 @@ class_name HeavyGateMechanic
 @onready var collider: CollisionShape3D = $CollisionShape3D
 
 func set_active(active: bool) -> void:
+	# "active" means gate is open (hidden + non-solid)
 	if mesh != null:
-		mesh.visible = active
+		mesh.visible = not active
 	if collider != null:
-		collider.disabled = not active
+		collider.set_deferred("disabled", active)

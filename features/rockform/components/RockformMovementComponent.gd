@@ -32,6 +32,7 @@ var roll_timer: float = 0.0
 var pound_timer: float = 0.0
 var pound_cooldown_timer: float = 0.0
 var roll_stun_timer: float = 0.0
+var pound_damage_timer: float = 0.0
 var was_airborne: bool = false
 var was_grounded: bool = false
 var pound_state: int = 0 # 0 idle, 1 rising, 2 falling
@@ -56,6 +57,7 @@ func _physics_process(delta: float) -> void:
 
 	pound_cooldown_timer = max(pound_cooldown_timer - delta, 0.0)
 	roll_stun_timer = max(roll_stun_timer - delta, 0.0)
+	pound_damage_timer = max(pound_damage_timer - delta, 0.0)
 
 	# gravity
 	if not body.is_on_floor():
@@ -103,7 +105,7 @@ func _update_roll_group() -> void:
 func _update_pound_group() -> void:
 	if body == null:
 		return
-	if pound_state == 2:
+	if pound_state == 2 or pound_damage_timer > 0.0:
 		if not body.is_in_group("damage_pound"):
 			body.add_to_group("damage_pound")
 	else:
@@ -186,6 +188,7 @@ func _update_pound(delta: float) -> void:
 		if body.is_on_floor():
 			pound_state = 0
 			pound_timer = 0.0
+			pound_damage_timer = 0.12
 			if shaker != null and shaker.has_method("shake"):
 				shaker.call("shake", pound_shake_time, pound_shake_strength)
 			_play_sfx("play_rock_slam")
