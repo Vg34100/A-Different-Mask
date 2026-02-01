@@ -93,6 +93,10 @@ func _process(delta: float) -> void:
 		return
 	var target_pos: Vector3 = active.global_position + camera_target_offset
 	camera_rig.global_position = camera_rig.global_position.lerp(target_pos, clamp(camera_follow_speed * delta, 0.0, 1.0))
+	if health != null:
+		var invuln: float = float(health.get("invuln_timer"))
+		if invuln <= 0.0:
+			_stop_blink()
 
 func _spawn_player(spawn_xform: Transform3D) -> void:
 	_set_active(player_scene, spawn_xform, &"player")
