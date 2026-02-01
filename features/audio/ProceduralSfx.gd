@@ -12,18 +12,24 @@ var current_samples: PackedFloat32Array
 var sample_pos: int = 0
 
 var wind_active: bool = false
-var wind_gain: float = 0.22
+var wind_gain: float = 0.18
 var wind_cut: float = 0.12
 var wind_lp: float = 0.0
 
 var roll_active: bool = false
-var roll_gain: float = 0.12
+var roll_gain: float = 0.08
 var roll_lp: float = 0.0
 var roll_phase: float = 0.0
+var roll_pulse_phase: float = 0.0
 
 var hover_active: bool = false
-var hover_gain: float = 0.1
+var hover_gain: float = 0.03
 var hover_phase: float = 0.0
+
+var step_active: bool = false
+var step_timer: float = 0.0
+var step_interval: float = 0.2
+var step_weight: float = 0.5
 
 func _ready() -> void:
 	player = AudioStreamPlayer.new()
@@ -36,9 +42,14 @@ func _ready() -> void:
 	player.play()
 	playback = player.get_stream_playback()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if playback == null:
 		return
+	if step_active:
+		step_timer -= delta
+		if step_timer <= 0.0:
+			step_timer = step_interval
+			_play(_step(0.1, step_weight))
 	var frames: int = playback.get_frames_available()
 	while frames > 0:
 		var sample: float = 0.0
@@ -55,14 +66,16 @@ func _process(_delta: float) -> void:
 		if roll_active:
 			var rn: float = (randf() * 2.0 - 1.0) * roll_gain
 			roll_lp = lerp(roll_lp, rn, 0.2)
-			roll_phase += TAU * 120.0 / float(mix_rate)
-			sample += (sin(roll_phase) * 0.2 + roll_lp)
+			roll_phase += TAU * 90.0 / float(mix_rate)
+			roll_pulse_phase += TAU * 4.0 / float(mix_rate)
+			var pulse: float = max(0.0, sin(roll_pulse_phase))
+			sample += (sin(roll_phase) * 0.15 + roll_lp) * (0.35 + pulse * 0.65)
 			has_any = true
 		if hover_active:
-			hover_phase += TAU * 220.0 / float(mix_rate)
-			var tone: float = sin(hover_phase) * 0.4 + sin(hover_phase * 2.0) * 0.2
+			hover_phase += TAU * 160.0 / float(mix_rate)
+			var tone: float = sin(hover_phase) * 0.2
 			var hn: float = (randf() * 2.0 - 1.0) * hover_gain
-			sample += tone * 0.4 + hn * 0.2
+			sample += tone * 0.25 + hn * 0.15
 			has_any = true
 		if not has_any:
 			break
@@ -102,9 +115,24 @@ func stop_hover() -> void:
 func toggle_hover() -> void:
 	hover_active = not hover_active
 
+func start_steps(interval: float, weight: float) -> void:
+	step_interval = max(0.08, interval)
+	step_weight = clamp(weight, 0.2, 1.0)
+	step_timer = 0.0
+	step_active = true
+
+func stop_steps() -> void:
+	step_active = false
+
 # Player
 func play_player_walk() -> void:
-	_play(_step(0.12, 0.6))
+	_play(_step(0.1, 0.55))
+
+func toggle_player_walk() -> void:
+	if step_active:
+		stop_steps()
+	else:
+		start_steps(0.22, 0.55)
 
 func play_player_punch() -> void:
 	_play(_punch(0.16))
@@ -121,6 +149,12 @@ func play_player_damage() -> void:
 # Dart
 func play_dart_walk() -> void:
 	_play(_step(0.1, 0.4))
+
+func toggle_dart_walk() -> void:
+	if step_active:
+		stop_steps()
+	else:
+		start_steps(0.18, 0.4)
 
 func play_dart_shoot() -> void:
 	_play(_snap(0.14))
@@ -139,7 +173,13 @@ func play_dart_damage() -> void:
 
 # Rockform
 func play_rock_walk() -> void:
-	_play(_step(0.14, 0.9))
+	_play(_step(0.14, 0.85))
+
+func toggle_rock_walk() -> void:
+	if step_active:
+		stop_steps()
+	else:
+		start_steps(0.28, 0.85)
 
 func play_rock_roll_start() -> void:
 	start_roll()
@@ -187,9 +227,9 @@ func _step(duration: float, weight: float) -> PackedFloat32Array:
 	for i in range(total):
 		var t: float = float(i) / float(total)
 		phase += TAU * (120.0 + weight * 80.0) / float(mix_rate)
-		var env: float = pow(1.0 - t, 2.5)
-		var n: float = (randf() * 2.0 - 1.0) * 0.2
-		out[i] = (sin(phase) * 0.6 + n) * env
+		var env: float = pow(1.0 - t, 2.6)
+		var n: float = (randf() * 2.0 - 1.0) * 0.12
+		out[i] = (sin(phase) * 0.45 + n) * env
 	return out
 
 func _punch(duration: float) -> PackedFloat32Array:
@@ -199,7 +239,7 @@ func _punch(duration: float) -> PackedFloat32Array:
 	for i in range(total):
 		var t: float = float(i) / float(total)
 		var env: float = pow(1.0 - t, 2.0)
-		var n: float = (randf() * 2.0 - 1.0) * 0.7
+		var n: float = (randf() * 2.0 - 1.0) * 0.6
 		out[i] = n * env
 	return out
 
@@ -210,7 +250,7 @@ func _snap(duration: float) -> PackedFloat32Array:
 	for i in range(total):
 		var t: float = float(i) / float(total)
 		var env: float = pow(1.0 - t, 3.0)
-		var n: float = (randf() * 2.0 - 1.0) * 0.8
+		var n: float = (randf() * 2.0 - 1.0) * 0.7
 		out[i] = n * env
 	return out
 
@@ -250,8 +290,8 @@ func _thud(duration: float) -> PackedFloat32Array:
 		var t: float = float(i) / float(total)
 		phase += TAU * 80.0 / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.8)
-		var noise: float = (randf() * 2.0 - 1.0) * 0.25
-		var tone: float = sin(phase) * 0.6
+		var noise: float = (randf() * 2.0 - 1.0) * 0.22
+		var tone: float = sin(phase) * 0.55
 		out[i] = (tone + noise) * env
 	return out
 
@@ -264,8 +304,8 @@ func _slam(duration: float) -> PackedFloat32Array:
 		var t: float = float(i) / float(total)
 		phase += TAU * 50.0 / float(mix_rate)
 		var env: float = pow(1.0 - t, 2.6)
-		var n: float = (randf() * 2.0 - 1.0) * 0.2
-		out[i] = (sin(phase) * 0.7 + n) * env
+		var n: float = (randf() * 2.0 - 1.0) * 0.18
+		out[i] = (sin(phase) * 0.65 + n) * env
 	return out
 
 func _crack_thud(duration: float) -> PackedFloat32Array:
@@ -275,7 +315,7 @@ func _crack_thud(duration: float) -> PackedFloat32Array:
 	for i in range(total):
 		var t: float = float(i) / float(total)
 		var env: float = pow(1.0 - t, 2.2)
-		var n: float = (randf() * 2.0 - 1.0) * 0.5
+		var n: float = (randf() * 2.0 - 1.0) * 0.45
 		out[i] = n * env
 	return out
 
@@ -286,7 +326,7 @@ func _crackle(duration: float) -> PackedFloat32Array:
 	for i in range(total):
 		var t: float = float(i) / float(total)
 		var env: float = pow(1.0 - t, 1.8)
-		var n: float = (randf() * 2.0 - 1.0) * 0.6
+		var n: float = (randf() * 2.0 - 1.0) * 0.55
 		out[i] = n * env
 	return out
 
@@ -298,7 +338,7 @@ func _whoosh(duration: float) -> PackedFloat32Array:
 	for i in range(total):
 		var t: float = float(i) / float(total)
 		var env: float = sin(t * PI)
-		var n: float = (randf() * 2.0 - 1.0) * 0.6
+		var n: float = (randf() * 2.0 - 1.0) * 0.5
 		lp = lerp(lp, n, 0.2)
 		out[i] = lp * env
 	return out
