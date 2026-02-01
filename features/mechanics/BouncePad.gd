@@ -7,5 +7,5 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body is CharacterBody3D:
-		var cb := body as CharacterBody3D
+		var cb: CharacterBody3D = body as CharacterBody3D
 		cb.velocity.y = max(cb.velocity.y, bounce_strength)

@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://s4b5n6m7p8q9r"]
+
+[ext_resource type="Script" path="res://features/mechanics/BouncePad.gd" id="1_bp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bp"]
+size = Vector3(1.2, 0.3, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bp"]
+size = Vector3(1.2, 0.2, 1.2)
+
+[node name="BouncePad" type="Area3D"]
+script = ExtResource("1_bp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_bp")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_bp")

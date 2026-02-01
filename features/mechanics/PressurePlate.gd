@@ -32,7 +32,7 @@ func _on_body_exited(body: Node) -> void:
 		_set_target_active(false)
 
 func _set_target_active(active: bool) -> void:
-	var target := get_node_or_null(target_path)
+	var target: Node = get_node_or_null(target_path)
 	if target == null:
 		return
 	if target.has_method("set_active"):

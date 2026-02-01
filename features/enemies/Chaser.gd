@@ -74,7 +74,7 @@ func _can_see_target() -> bool:
 		return false
 
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var params := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, target.global_position + Vector3.UP * 0.5)
+	var params: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, target.global_position + Vector3.UP * 0.5)
 	params.exclude = [self]
 	var result: Dictionary = space.intersect_ray(params)
 	if result.is_empty():
@@ -132,7 +132,7 @@ func _check_body_overlap() -> void:
 func _is_stomp_candidate(body: Node) -> bool:
 	if not (body is CharacterBody3D):
 		return false
-	var cb := body as CharacterBody3D
+	var cb: CharacterBody3D = body as CharacterBody3D
 	if cb.velocity.y >= -0.1:
 		return false
 	return cb.global_position.y > global_position.y + stomp_height

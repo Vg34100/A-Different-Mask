@@ -5,7 +5,7 @@ extends StaticBody3D
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 
 func _ready() -> void:
-	var area := $HitArea
+	var area: Area3D = $HitArea
 	area.body_entered.connect(_on_body_entered)
 	area.area_entered.connect(_on_area_entered)
 
