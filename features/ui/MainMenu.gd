@@ -152,6 +152,8 @@ func _build_info_cards() -> void:
 	_info_card("The Player", "Base form", "Punch, jump, revert", "res://features/player/PlayerModel.tscn")
 	_info_card("Dart Mask", "Transforms into Dart", "Hover, boost, shoot", "res://features/dart/dartmask.glb")
 	_info_card("Rock Mask", "Transforms into Rockform", "Roll, ground pound", "res://features/rockform/rockformmask.glb")
+	_info_card("Gecko Mask (TBD)", "Transforms into Gecko", "Wall climb, cling, lunge", "res://features/gecko/geckomask.glb")
+	_info_card("Penguin Mask (TBD)", "Transforms into Penguin", "Belly slide, spin push, air lift", "res://features/penguin/penguinmask.glb")
 
 func _info_card(title: String, subtitle: String, abilities: String, model_path: String) -> void:
 	var panel := PanelContainer.new()
