@@ -3,6 +3,7 @@ class_name WoodlandWindColumn
 
 @export var lift_velocity: float = 6.5
 @export var refresh_rate: float = 0.1
+@export var visual_height: float = 4.0
 
 var active_body: Node = null
 var refresh_timer: float = 0.0

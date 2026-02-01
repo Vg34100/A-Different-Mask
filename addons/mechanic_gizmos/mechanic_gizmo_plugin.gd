@@ -35,7 +35,7 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 		_draw_collision_box(gizmo, node, "CollisionShape3D", "accent")
 		_draw_bounce_arrow(gizmo, node)
 	elif node is WoodlandWindColumn:
-		_draw_collision_cylinder(gizmo, node, "CollisionShape3D", "main")
+		_draw_wind_column(gizmo, node)
 	elif node is WoodlandSeedSwitch:
 		_draw_collision_box(gizmo, node, "CollisionShape3D", "accent")
 	elif node is WoodlandSeedPod:
@@ -94,6 +94,17 @@ func _draw_collision_cylinder(gizmo: EditorNode3DGizmo, node: Node3D, path: Stri
 		if col.shape is CylinderShape3D:
 			var cyl := col.shape as CylinderShape3D
 			_add_cylinder(gizmo, col.transform, cyl.radius, cyl.height, mat)
+
+func _draw_wind_column(gizmo: EditorNode3DGizmo, node: WoodlandWindColumn) -> void:
+	var shape := node.get_node_or_null("CollisionShape3D")
+	if shape == null:
+		return
+	if shape is CollisionShape3D and shape.shape is CylinderShape3D:
+		var col := shape as CollisionShape3D
+		var cyl := col.shape as CylinderShape3D
+		var height := max(cyl.height, node.visual_height)
+		_add_cylinder(gizmo, col.transform, cyl.radius, height, "main")
+		_add_line(gizmo, Vector3.ZERO, Vector3(0, height * 0.5, 0), "accent")
 
 func _add_box(gizmo: EditorNode3DGizmo, xform: Transform3D, size: Vector3, mat: String) -> void:
 	var he := size * 0.5
