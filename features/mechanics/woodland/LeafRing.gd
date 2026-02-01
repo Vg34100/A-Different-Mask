@@ -4,15 +4,25 @@ extends Area3D
 @export var cooldown: float = 0.4
 
 var cooldown_timer: float = 0.0
+var flash_timer: float = 0.0
+
+@onready var mesh: MeshInstance3D = $MeshInstance3D
+var base_color: Color = Color(1, 1, 1, 1)
 
 func _ready() -> void:
 	monitoring = true
 	monitorable = true
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)
+	if mesh != null:
+		base_color = mesh.modulate
 
 func _process(delta: float) -> void:
 	cooldown_timer = max(cooldown_timer - delta, 0.0)
+	if flash_timer > 0.0:
+		flash_timer = max(flash_timer - delta, 0.0)
+		if flash_timer <= 0.0 and mesh != null:
+			mesh.modulate = base_color
 
 func _on_body_entered(body: Node) -> void:
 	if cooldown_timer > 0.0:
@@ -20,6 +30,7 @@ func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("controllable"):
 		return
 	cooldown_timer = cooldown
+	_flash()
 	_call_dart_method(body, "boost_hover", extra_hover_time)
 
 func _on_area_entered(area: Area3D) -> void:
@@ -47,3 +58,9 @@ func _call_dart_method(body: Node, method: StringName, arg1 = null) -> void:
 			else:
 				n.call(method, arg1)
 			return
+
+func _flash() -> void:
+	if mesh == null:
+		return
+	mesh.modulate = Color(0.6, 1.2, 0.6, 1.0)
+	flash_timer = 0.15
