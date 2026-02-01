@@ -62,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	)
 	if input_vec.length() > 1.0:
 		input_vec = input_vec.normalized()
+	var has_move_input: bool = input_vec.length() > 0.05
 
 	var cam_forward: Vector3 = -current_cam.global_transform.basis.z
 	cam_forward.y = 0.0
@@ -99,7 +100,7 @@ func _physics_process(delta: float) -> void:
 
 	if model_root != null:
 		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
-		if hspeed > 0.05:
+		if hspeed > 0.05 and has_move_input:
 			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, 10.0 * delta)
 
