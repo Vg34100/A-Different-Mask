@@ -74,7 +74,9 @@ func _can_see_target() -> bool:
 		return false
 
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var result: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, target.global_position + Vector3.UP * 0.5, [self]))
+	var params := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, target.global_position + Vector3.UP * 0.5)
+	params.exclude = [self]
+	var result: Dictionary = space.intersect_ray(params)
 	if result.is_empty():
 		return true
 	return result.get("collider") == target
