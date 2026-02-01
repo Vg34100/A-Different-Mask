@@ -11,18 +11,30 @@ extends Node3D
 @export var camera_rig_path: NodePath = NodePath("CameraRig")
 @export var camera_follow_speed: float = 10.0
 @export var camera_target_offset: Vector3 = Vector3(0, 1.2, 0)
+@export var coin_loss_on_death: int = 10
 
 @onready var holder: Node3D = $CharacterHolder
 @onready var spawn: Marker3D = $Spawn
 @onready var camera_rig: Node3D = _get_camera_rig()
+@onready var health: Node = $Health
 
 var active: CharacterBody3D
 var active_form_id: StringName = &"player"
 var form_scenes: Dictionary = {}
 var mask_models: Dictionary = {}
 var mask_spawn_xforms: Dictionary = {}
+var coins: int = 0
+var stars: int = 0
+var respawn_xform: Transform3D
+
+signal coins_changed(count: int)
+signal stars_changed(count: int)
+signal health_changed(current: int, max_hp: int)
 
 func _ready() -> void:
+	add_to_group("game_manager")
+	respawn_xform = spawn.global_transform
+
 	if player_scene == null:
 		player_scene = preload("res://features/player/Player.tscn")
 	if dart_scene == null:
@@ -56,6 +68,14 @@ func _ready() -> void:
 				_assign_mask(mask, default_mask_form)
 			_register_mask_spawn(mask)
 			_connect_mask(mask)
+
+	if health != null:
+		if health.has_signal("health_changed"):
+			health.health_changed.connect(_on_health_changed)
+		if health.has_signal("died"):
+			health.died.connect(_on_died)
+		if health.has_method("reset_full"):
+			health.call("reset_full")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("transform_back"):
@@ -100,6 +120,36 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringNa
 
 	if old_form_id != &"player":
 		_respawn_mask(old_form_id)
+
+func add_coin(amount: int = 1) -> void:
+	coins = max(coins + amount, 0)
+	coins_changed.emit(coins)
+
+func add_star(amount: int = 1) -> void:
+	stars = max(stars + amount, 0)
+	stars_changed.emit(stars)
+
+func set_checkpoint(xform: Transform3D) -> void:
+	respawn_xform = xform
+
+func damage_active(amount: int = 1) -> void:
+	if health != null and health.has_method("damage"):
+		health.call("damage", amount)
+
+func respawn() -> void:
+	if active == null:
+		return
+	coins = max(coins - coin_loss_on_death, 0)
+	coins_changed.emit(coins)
+	_set_active(player_scene, respawn_xform, &"player")
+	if health != null and health.has_method("reset_full"):
+		health.call("reset_full")
+
+func _on_health_changed(current: int, max_hp: int) -> void:
+	health_changed.emit(current, max_hp)
+
+func _on_died() -> void:
+	respawn()
 
 func _spawn_mask(form_id: StringName) -> void:
 	var mask: Node = mask_scene.instantiate()
