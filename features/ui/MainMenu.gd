@@ -76,6 +76,8 @@ func _apply_styles() -> void:
 	_style_button(back_info, Color(0.25, 0.6, 0.45))
 
 	info_text.add_theme_color_override("default_color", Color(0.92, 0.9, 0.86))
+	info_text.scroll_active = true
+	info_text.fit_content = true
 
 func _style_button(btn: Button, color: Color) -> void:
 	var sb := StyleBoxFlat.new()
@@ -207,7 +209,7 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 	root.add_child(light)
 
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.0, 2.2)
+	cam.position = Vector3(0, 1.0, 1.8)
 	cam.look_at(Vector3(0, 1.0, 0), Vector3.UP)
 	root.add_child(cam)
 
@@ -218,7 +220,7 @@ func _make_viewport_card(model_path: String) -> SubViewportContainer:
 			root.add_child(inst)
 			var n3 := inst as Node3D
 			n3.position = Vector3(0, 0, 0)
-			n3.scale = Vector3(0.9, 0.9, 0.9)
+			n3.scale = Vector3(1.2, 1.2, 1.2)
 			rotators.append(inst)
 
 	return svc
