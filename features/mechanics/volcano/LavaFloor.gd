@@ -5,6 +5,7 @@ class_name LavaFloorMechanic
 @export var panic_impulse: float = 6.0
 @export var upward_impulse: float = 2.0
 @export var require_rockform_group: String = "form_rockform"
+@export var affected_group: String = "controllable"
 
 var _timers: Dictionary = {} # body -> time since last damage
 
@@ -12,10 +13,21 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	var overlapping: Array = get_overlapping_bodies()
+	var active: Dictionary = {}
+
+	for body in overlapping:
+		if not _should_affect(body):
+			continue
+		active[body] = true
+		if not _timers.has(body):
+			_timers[body] = damage_interval
+			_apply_lava_damage(body)
+
 	var to_remove: Array = []
 	for body in _timers.keys():
-		if not is_instance_valid(body):
+		if not is_instance_valid(body) or not active.has(body):
 			to_remove.append(body)
 			continue
 		_timers[body] = float(_timers[body]) + delta
@@ -26,7 +38,7 @@ func _process(delta: float) -> void:
 		_timers.erase(b)
 
 func _on_body_entered(body: Node) -> void:
-	if _is_immune(body):
+	if not _should_affect(body):
 		return
 	_timers[body] = damage_interval
 	_apply_lava_damage(body)
@@ -50,6 +62,13 @@ func _apply_lava_damage(body: Node) -> void:
 
 func _is_immune(body: Node) -> bool:
 	return body.is_in_group(require_rockform_group)
+
+func _should_affect(body: Node) -> bool:
+	if not body.is_in_group(affected_group):
+		return false
+	if _is_immune(body):
+		return false
+	return true
 
 func _get_game() -> Node:
 	var nodes: Array = get_tree().get_nodes_in_group("game_manager")
