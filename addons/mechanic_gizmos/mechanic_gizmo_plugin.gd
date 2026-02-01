@@ -102,9 +102,9 @@ func _draw_wind_column(gizmo: EditorNode3DGizmo, node: WoodlandWindColumn) -> vo
 	if shape is CollisionShape3D and shape.shape is CylinderShape3D:
 		var col := shape as CollisionShape3D
 		var cyl := col.shape as CylinderShape3D
-		var height := max(cyl.height, node.visual_height)
+		var height := max(0.1, node.lift_height)
 		_add_cylinder(gizmo, col.transform, cyl.radius, height, "main")
-		_add_line(gizmo, Vector3.ZERO, Vector3(0, height * 0.5, 0), "accent")
+		_add_line(gizmo, Vector3.ZERO, Vector3(0, height, 0), "accent")
 
 func _add_box(gizmo: EditorNode3DGizmo, xform: Transform3D, size: Vector3, mat: String) -> void:
 	var he := size * 0.5
