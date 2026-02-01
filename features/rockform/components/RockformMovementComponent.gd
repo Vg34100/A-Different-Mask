@@ -188,7 +188,7 @@ func _update_pound(delta: float) -> void:
 		if body.is_on_floor():
 			pound_state = 0
 			pound_timer = 0.0
-			pound_damage_timer = 0.12
+			pound_damage_timer = 0.25
 			if shaker != null and shaker.has_method("shake"):
 				shaker.call("shake", pound_shake_time, pound_shake_strength)
 			_play_sfx("play_rock_slam")
