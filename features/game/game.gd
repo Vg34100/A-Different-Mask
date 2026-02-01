@@ -14,7 +14,7 @@ extends Node3D
 @export var coin_loss_on_death: int = 10
 @export var damage_knockback: float = 6.0
 @export var invuln_blink_rate: float = 0.08
-@export var auto_spawn_default_mask: bool = true
+@export var auto_spawn_default_mask: bool = false
 @export var spawn_floor_snap_height: float = 2.0
 @export var spawn_floor_max_drop: float = 6.0
 @export var spawn_floor_min_clear: float = 0.05
@@ -245,6 +245,8 @@ func _on_mask_picked(mask_node: Node) -> void:
 		var value = mask_node.get("form_id")
 		if value != null:
 			form_id = value
+		if form_id == active_form_id:
+			return
 		var key: String = String(form_id)
 		if mask_node.has_method("get_spawn_transform"):
 			mask_spawn_xforms[key] = mask_node.call("get_spawn_transform")

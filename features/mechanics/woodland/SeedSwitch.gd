@@ -36,6 +36,9 @@ func _play_sfx(method: String) -> void:
 		sfx.call(method)
 
 func _set_target_state(target: Node, active: bool) -> void:
+	if not active:
+		target.queue_free()
+		return
 	if target.has_method("set_active"):
 		target.call("set_active", active)
 		return
