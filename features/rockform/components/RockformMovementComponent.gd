@@ -3,6 +3,7 @@ extends Node
 @export var body_path: NodePath
 @export var camera_path: NodePath
 @export var model_root_path: NodePath
+@export var torso_path: NodePath
 @export var shake_path: NodePath
 
 @export var move_speed: float = 3.0
@@ -21,7 +22,8 @@ extends Node
 @export var pound_lift_velocity: float = 4.5
 @export var pound_down_speed: float = 18.0
 @export var pound_cooldown: float = 0.5
-@export var pound_anim_speed: float = 12.0
+@export var pound_anim_speed: float = 14.0
+@export var pound_spin_speed: float = 18.0
 @export var pound_shake_strength: float = 0.08
 @export var pound_shake_time: float = 0.2
 
@@ -32,6 +34,8 @@ var pound_cooldown_timer: float = 0.0
 var roll_stun_timer: float = 0.0
 var was_airborne: bool = false
 var was_grounded: bool = false
+var pound_state: int = 0 # 0 idle, 1 rising, 2 falling
+var roll_angle: float = 0.0
 
 var roll_dir: Vector3 = Vector3.ZERO
 
@@ -40,6 +44,7 @@ var roll_dir: Vector3 = Vector3.ZERO
 var cam_override: Camera3D
 var current_cam: Camera3D
 @onready var model_root: Node3D = _get_model_root()
+@onready var torso: Node3D = _get_torso()
 @onready var shaker: Node = _get_shaker()
 
 func _physics_process(delta: float) -> void:
@@ -134,20 +139,25 @@ func _update_pound(delta: float) -> void:
 	if Input.is_action_just_pressed("ability_shoot") and pound_cooldown_timer <= 0.0:
 		pound_cooldown_timer = pound_cooldown
 		pound_timer = 0.25
-		was_airborne = true
+		was_airborne = false
+		pound_state = 1
 		if body.is_on_floor():
 			body.velocity.y = pound_lift_velocity
 		else:
 			body.velocity.y = -pound_down_speed
 
-	if pound_timer > 0.0 and not body.is_on_floor():
-		body.velocity.y = min(body.velocity.y, -pound_down_speed)
+	if pound_state == 1 and not body.is_on_floor():
 		was_airborne = true
-	elif body.is_on_floor() and was_airborne and pound_timer > 0.0:
-		was_airborne = false
-		pound_timer = 0.0
-		if shaker != null and shaker.has_method("shake"):
-			shaker.call("shake", pound_shake_time, pound_shake_strength)
+		if body.velocity.y <= 0.0:
+			pound_state = 2
+			body.velocity.y = -pound_down_speed
+	elif pound_state == 2:
+		body.velocity.y = min(body.velocity.y, -pound_down_speed)
+		if body.is_on_floor():
+			pound_state = 0
+			pound_timer = 0.0
+			if shaker != null and shaker.has_method("shake"):
+				shaker.call("shake", pound_shake_time, pound_shake_strength)
 
 func _handle_roll_collisions() -> void:
 	if roll_timer <= 0.0:
@@ -163,33 +173,36 @@ func _handle_roll_collisions() -> void:
 		if abs(n.y) < 0.2:
 			roll_timer = 0.0
 			roll_stun_timer = roll_stun_time
-			body.velocity = -n * roll_bounce_speed
-			if model_root != null:
-				model_root.rotation.x = deg_to_rad(85.0)
+			body.velocity = (-n * roll_bounce_speed) + Vector3(0.0, 2.0, 0.0)
+			if torso != null:
+				torso.rotation.x = deg_to_rad(82.0)
 			return
 
 func _update_roll_anim(delta: float) -> void:
-	if model_root == null:
+	if torso == null:
 		return
 	if roll_timer > 0.0:
 		# Roll forward like a wheel (around local X)
 		var spin_dir: float = sign(body.velocity.dot(model_root.global_transform.basis.z))
 		if spin_dir == 0.0:
 			spin_dir = 1.0
-		model_root.rotate_object_local(Vector3(1, 0, 0), roll_spin_speed * delta * spin_dir)
+		roll_angle += roll_spin_speed * delta * spin_dir
+		torso.rotation.x = roll_angle
 	elif roll_stun_timer <= 0.0:
-		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, 8.0 * delta)
+		roll_angle = lerp(roll_angle, 0.0, 8.0 * delta)
+		torso.rotation.x = roll_angle
 
 func _update_pound_anim(delta: float) -> void:
-	if model_root == null:
+	if torso == null:
 		return
-	if pound_timer > 0.0:
+	if pound_state > 0:
+		# Spin forward while in the air, then reset on landing
 		if not body.is_on_floor():
-			model_root.rotation.x = lerp(model_root.rotation.x, deg_to_rad(-90.0), pound_anim_speed * delta)
+			torso.rotation.x += pound_spin_speed * delta
 		elif was_airborne:
-			model_root.rotation.x = lerp(model_root.rotation.x, 0.0, pound_anim_speed * delta)
+			torso.rotation.x = lerp(torso.rotation.x, 0.0, pound_anim_speed * delta)
 	elif roll_timer <= 0.0 and roll_stun_timer <= 0.0:
-		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, 8.0 * delta)
+		torso.rotation.x = lerp(torso.rotation.x, 0.0, 8.0 * delta)
 
 func _get_body() -> CharacterBody3D:
 	if body_path != NodePath(""):
@@ -210,6 +223,11 @@ func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):
 		return get_node_or_null(model_root_path) as Node3D
 	return get_node_or_null("../Model/Node") as Node3D
+
+func _get_torso() -> Node3D:
+	if torso_path != NodePath(""):
+		return get_node_or_null(torso_path) as Node3D
+	return get_node_or_null("../Model/Node/body/torso") as Node3D
 
 func _get_shaker() -> Node:
 	if shake_path != NodePath(""):
