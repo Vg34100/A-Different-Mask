@@ -7,6 +7,8 @@ var active_body: Node = null
 var refresh_timer: float = 0.0
 
 func _ready() -> void:
+	monitoring = true
+	monitorable = true
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -32,6 +34,15 @@ func _on_body_exited(body: Node) -> void:
 
 func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null) -> void:
 	if body == null:
+		return
+	var direct := body.get_node_or_null("Movement")
+	if direct != null and direct.has_method(method):
+		if arg1 == null:
+			direct.call(method)
+		elif arg2 == null:
+			direct.call(method, arg1)
+		else:
+			direct.call(method, arg1, arg2)
 		return
 	var nodes := body.find_children("*", "Node", true, false)
 	for n in nodes:

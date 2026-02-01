@@ -6,7 +6,10 @@ extends Area3D
 var cooldown_timer: float = 0.0
 
 func _ready() -> void:
+	monitoring = true
+	monitorable = true
 	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
 
 func _process(delta: float) -> void:
 	cooldown_timer = max(cooldown_timer - delta, 0.0)
@@ -19,8 +22,22 @@ func _on_body_entered(body: Node) -> void:
 	cooldown_timer = cooldown
 	_call_dart_method(body, "boost_hover", extra_hover_time)
 
+func _on_area_entered(area: Area3D) -> void:
+	var body := area.get_parent()
+	if body == null:
+		return
+	if body.is_in_group("controllable"):
+		_on_body_entered(body)
+
 func _call_dart_method(body: Node, method: StringName, arg1 = null) -> void:
 	if body == null:
+		return
+	var direct := body.get_node_or_null("Movement")
+	if direct != null and direct.has_method(method):
+		if arg1 == null:
+			direct.call(method)
+		else:
+			direct.call(method, arg1)
 		return
 	var nodes := body.find_children("*", "Node", true, false)
 	for n in nodes:
