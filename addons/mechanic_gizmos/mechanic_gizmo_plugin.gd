@@ -69,13 +69,11 @@ func _draw_leaf_ring(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> void:
 
 func _draw_leaf_ring_boost(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> void:
 	var dir := Vector3.ZERO
-	match node.boost_mode:
-		WoodlandLeafRing.BoostMode.PLAYER_FORWARD:
-			dir = -node.global_transform.basis.z
-		WoodlandLeafRing.BoostMode.RING_FORWARD:
-			dir = -node.global_transform.basis.z
-		WoodlandLeafRing.BoostMode.CUSTOM_DIRECTION:
-			dir = node.boost_direction
+	var mode: int = int(node.get("boost_mode"))
+	if mode == int(WoodlandLeafRing.BoostMode.CUSTOM_DIRECTION):
+		dir = node.get("boost_direction")
+	else:
+		dir = -node.global_transform.basis.z
 	if dir == Vector3.ZERO:
 		return
 	dir.y = 0.0
@@ -85,10 +83,11 @@ func _draw_leaf_ring_boost(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> 
 	_add_line(gizmo, Vector3.ZERO, dir * 1.5, "accent")
 
 func _draw_leaf_ring_charge_height(gizmo: EditorNode3DGizmo, node: WoodlandLeafRing) -> void:
-	var height := node.charge_height_override
+	var height: float = float(node.get("charge_height_override"))
 	if height <= 0.0:
 		var g := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
-		height = (node.charge_velocity_hint * node.charge_velocity_hint) / (2.0 * max(0.1, g))
+		var v := float(node.get("charge_velocity_hint"))
+		height = (v * v) / (2.0 * max(0.1, g))
 	if height <= 0.0:
 		return
 	_add_line(gizmo, Vector3.ZERO, Vector3(0, -height, 0), "danger")

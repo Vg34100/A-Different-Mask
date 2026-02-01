@@ -1,3 +1,4 @@
+@tool
 extends Area3D
 class_name WoodlandLeafRing
 
@@ -70,7 +71,7 @@ func _on_area_entered(area: Area3D) -> void:
 	if body.is_in_group("controllable"):
 		_on_body_entered(body)
 
-func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null) -> void:
+func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null, arg3 = null, arg4 = null) -> void:
 	if body == null:
 		return
 	var direct := body.get_node_or_null("Movement")
@@ -79,8 +80,12 @@ func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null)
 			direct.call(method)
 		elif arg2 == null:
 			direct.call(method, arg1)
-		else:
+		elif arg3 == null:
 			direct.call(method, arg1, arg2)
+		elif arg4 == null:
+			direct.call(method, arg1, arg2, arg3)
+		else:
+			direct.call(method, arg1, arg2, arg3, arg4)
 		return
 	var nodes := body.find_children("*", "Node", true, false)
 	for n in nodes:
@@ -89,8 +94,12 @@ func _call_dart_method(body: Node, method: StringName, arg1 = null, arg2 = null)
 				n.call(method)
 			elif arg2 == null:
 				n.call(method, arg1)
-			else:
+			elif arg3 == null:
 				n.call(method, arg1, arg2)
+			elif arg4 == null:
+				n.call(method, arg1, arg2, arg3)
+			else:
+				n.call(method, arg1, arg2, arg3, arg4)
 			return
 
 func _flash() -> void:
