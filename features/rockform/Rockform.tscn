@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://cgbxr1mwdunx2"]
 
 [ext_resource type="Script" path="res://features/rockform/rockform.gd" id="1_rkroot"]
-[ext_resource type="PackedScene" path="res://features/rockform/rockform.glb" id="2_rkmodel"]
+[ext_resource type="PackedScene" uid="uid://bi3xculn7474" path="res://features/rockform/rockform.glb" id="2_rkmodel"]
 [ext_resource type="Script" path="res://features/rockform/components/RockformMovementComponent.gd" id="3_rkmove"]
 [ext_resource type="Script" path="res://features/rockform/components/RockformAnimationComponent.gd" id="4_rkanim"]
 [ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="5_cam"]

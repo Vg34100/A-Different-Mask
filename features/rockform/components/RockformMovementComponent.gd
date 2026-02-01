@@ -3,6 +3,7 @@ extends Node
 @export var body_path: NodePath
 @export var camera_path: NodePath
 @export var model_root_path: NodePath
+@export var shake_path: NodePath
 
 @export var move_speed: float = 3.0
 @export var accel: float = 14.0
@@ -13,27 +14,39 @@ extends Node
 @export var charge_time: float = 0.75
 @export var roll_duration: float = 0.6
 @export var roll_speed: float = 10.0
+@export var roll_spin_speed: float = 10.0
+@export var roll_bounce_speed: float = 6.0
+@export var roll_stun_time: float = 0.25
 
 @export var pound_lift_velocity: float = 3.0
 @export var pound_down_speed: float = 18.0
 @export var pound_cooldown: float = 0.5
+@export var pound_anim_speed: float = 10.0
+@export var pound_shake_strength: float = 0.08
+@export var pound_shake_time: float = 0.2
 
 var charge_timer: float = 0.0
 var roll_timer: float = 0.0
 var pound_timer: float = 0.0
 var pound_cooldown_timer: float = 0.0
+var roll_stun_timer: float = 0.0
+var was_airborne: bool = false
 
 var roll_dir: Vector3 = Vector3.ZERO
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
+var cam_override: Camera3D
 @onready var model_root: Node3D = _get_model_root()
+@onready var shaker: Node = _get_shaker()
 
 func _physics_process(delta: float) -> void:
-	if body == null or cam == null:
+	var use_cam := cam_override if cam_override != null else cam
+	if body == null or use_cam == null:
 		return
 
 	pound_cooldown_timer = max(pound_cooldown_timer - delta, 0.0)
+	roll_stun_timer = max(roll_stun_timer - delta, 0.0)
 
 	# gravity
 	if not body.is_on_floor():
@@ -42,19 +55,22 @@ func _physics_process(delta: float) -> void:
 	_update_charge_and_roll(delta)
 	_update_pound(delta)
 
-	if roll_timer <= 0.0:
+	if roll_timer <= 0.0 and roll_stun_timer <= 0.0:
 		_apply_walk_move(delta)
 	else:
 		body.velocity.x = roll_dir.x * roll_speed
 		body.velocity.z = roll_dir.z * roll_speed
 
 	body.move_and_slide()
+	_handle_roll_collisions()
+	_update_roll_anim(delta)
+	_update_pound_anim(delta)
 
 	if model_root != null:
 		var hspeed := Vector2(body.velocity.x, body.velocity.z).length()
 		if hspeed > 0.05:
-			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
-			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
+		var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
+		model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
 
 func _apply_walk_move(delta: float) -> void:
 	var input_vec: Vector2 = Vector2(
@@ -64,11 +80,11 @@ func _apply_walk_move(delta: float) -> void:
 	if input_vec.length() > 1.0:
 		input_vec = input_vec.normalized()
 
-	var cam_forward: Vector3 = -cam.global_transform.basis.z
+	var cam_forward: Vector3 = -use_cam.global_transform.basis.z
 	cam_forward.y = 0.0
 	cam_forward = cam_forward.normalized()
 
-	var cam_right: Vector3 = cam.global_transform.basis.x
+	var cam_right: Vector3 = use_cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
 
@@ -102,6 +118,7 @@ func _update_charge_and_roll(delta: float) -> void:
 		if Input.is_action_just_released("ability_charge") or charge_timer <= 0.0:
 			charge_timer = 0.0
 			roll_timer = roll_duration
+			roll_stun_timer = 0.0
 			if roll_dir == Vector3.ZERO:
 				roll_dir = -model_root.global_transform.basis.z if model_root != null else Vector3.FORWARD
 
@@ -121,6 +138,47 @@ func _update_pound(delta: float) -> void:
 
 	if pound_timer > 0.0 and not body.is_on_floor():
 		body.velocity.y = min(body.velocity.y, -pound_down_speed)
+		was_airborne = true
+	elif body.is_on_floor() and was_airborne and pound_timer > 0.0:
+		was_airborne = false
+		pound_timer = 0.0
+		if shaker != null and shaker.has_method("shake"):
+			shaker.call("shake", pound_shake_time, pound_shake_strength)
+
+func _handle_roll_collisions() -> void:
+	if roll_timer <= 0.0:
+		return
+	var count := body.get_slide_collision_count()
+	if count <= 0:
+		return
+	for i in range(count):
+		var col := body.get_slide_collision(i)
+		if col == null:
+			continue
+		var n := col.get_normal()
+		if abs(n.y) < 0.2:
+			roll_timer = 0.0
+			roll_stun_timer = roll_stun_time
+			body.velocity = -n * roll_bounce_speed
+			if model_root != null:
+				model_root.rotation.x = deg_to_rad(85.0)
+			return
+
+func _update_roll_anim(delta: float) -> void:
+	if model_root == null:
+		return
+	if roll_timer > 0.0:
+		model_root.rotate_object_local(Vector3(1, 0, 0), roll_spin_speed * delta)
+	elif roll_stun_timer <= 0.0:
+		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, 8.0 * delta)
+
+func _update_pound_anim(delta: float) -> void:
+	if model_root == null:
+		return
+	if pound_timer > 0.0 and not body.is_on_floor():
+		model_root.rotation.x = lerp(model_root.rotation.x, deg_to_rad(-90.0), pound_anim_speed * delta)
+	elif body.is_on_floor():
+		model_root.rotation.x = lerp(model_root.rotation.x, 0.0, pound_anim_speed * delta)
 
 func _get_body() -> CharacterBody3D:
 	if body_path != NodePath(""):
@@ -134,7 +192,16 @@ func _get_camera() -> Camera3D:
 		return get_node_or_null(camera_path) as Camera3D
 	return get_node_or_null("../SpringArm3D/Camera3D") as Camera3D
 
+func set_camera_override(new_cam: Camera3D) -> void:
+	cam_override = new_cam
+
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):
 		return get_node_or_null(model_root_path) as Node3D
 	return get_node_or_null("../Model/Node") as Node3D
+
+func _get_shaker() -> Node:
+	if shake_path != NodePath(""):
+		return get_node_or_null(shake_path)
+	var nodes := get_tree().get_nodes_in_group("camera_shake")
+	return nodes[0] if nodes.size() > 0 else null

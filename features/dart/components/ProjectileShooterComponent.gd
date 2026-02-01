@@ -3,6 +3,7 @@ extends Node
 @export var projectile_scene: PackedScene
 @export var projectile_spawn_forward: float = 0.35
 @export var shoot_cooldown: float = 0.35
+@export var recoil_strength: float = 1.2
 
 @export var model_root_path: NodePath
 @export var snout_path: NodePath
@@ -47,6 +48,10 @@ func _try_shoot() -> void:
 
 	if p.has_method("setup"):
 		p.call("setup", forward, get_parent())
+
+	var parent_body := get_parent() as CharacterBody3D
+	if parent_body != null:
+		parent_body.velocity -= forward * recoil_strength
 
 func _get_node3d(path: NodePath, fallback: String) -> Node3D:
 	if path != NodePath(""):

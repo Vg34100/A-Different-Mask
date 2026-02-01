@@ -7,9 +7,11 @@ signal picked_up(mask: Node)
 
 @onready var model_root: Node3D = _get_model_root()
 @onready var placeholder: Node3D = _get_placeholder()
+var spawn_transform: Transform3D
 
 func _ready() -> void:
 	add_to_group("mask_pickup")
+	spawn_transform = global_transform
 	body_entered.connect(_on_body_entered)
 	_spawn_model()
 
@@ -38,3 +40,6 @@ func _get_placeholder() -> Node3D:
 	if has_node("MeshInstance3D"):
 		return $MeshInstance3D as Node3D
 	return null
+
+func get_spawn_transform() -> Transform3D:
+	return spawn_transform

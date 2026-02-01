@@ -1,10 +1,13 @@
-[gd_scene load_steps=10 format=3 uid="uid://dgupos5g68ual"]
+[gd_scene load_steps=13 format=3 uid="uid://dgupos5g68ual"]
 
 [ext_resource type="Script" path="res://features/game/game.gd" id="1_ucn7y"]
 [ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="2_7lyqw"]
+[ext_resource type="PackedScene" uid="uid://clumsjmuo3gav" path="res://features/game/simple_platform.tscn" id="2_x4m3u"]
 [ext_resource type="PackedScene" uid="uid://duwmeul7nddwf" path="res://features/dart/dartmask.glb" id="3_aqo60"]
 [ext_resource type="Shader" path="res://features/_shared/shaders/retro_post.gdshader" id="3_retro"]
 [ext_resource type="PackedScene" uid="uid://dyq0qa3xu71pk" path="res://features/rockform/rockformmask.glb" id="4_0m4rv"]
+[ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="5_camorbit"]
+[ext_resource type="Script" path="res://features/_shared/components/CameraShake.gd" id="6_shake"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
@@ -15,33 +18,34 @@ size = Vector3(20, 1, 20)
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 fog_enabled = true
-fog_light_color = Color(0.709804, 0.741176, 0.784314, 1)
-fog_light_energy = 0.75
+fog_light_color = Color(0.827451, 0.74902, 0.643137, 1)
+fog_light_energy = 0.9
 fog_sun_scatter = 0.5
-fog_density = 0.02
+fog_density = 0.015
 fog_height = 4.0
 fog_height_density = 0.03
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.08
+adjustment_saturation = 1.18
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_retro"]
 shader = ExtResource("3_retro")
 shader_parameter/pixel_size = 1.0
-shader_parameter/color_levels = 10.0
-shader_parameter/dither_strength = 0.06
-shader_parameter/wobble_amount = 0.0006
+shader_parameter/color_levels = 12.0
+shader_parameter/dither_strength = 0.05
+shader_parameter/wobble_amount = 0.0005
+shader_parameter/tint = Color(1.06, 1.02, 0.98, 1)
+shader_parameter/contrast = 1.05
+shader_parameter/saturation = 1.12
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_ucn7y")
 
 [node name="World" type="Node3D" parent="."]
 
-[node name="StaticBody3D" type="StaticBody3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/StaticBody3D"]
-mesh = SubResource("BoxMesh_v01k5")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/StaticBody3D"]
-shape = SubResource("BoxShape3D_0v1a8")
+[node name="StaticBody3D" parent="World" instance=ExtResource("2_x4m3u")]
+transform = Transform3D(3, 0, 0, 0, 0.1, 0, 0, 0, 3, 0, -0.5, 0)
 
 [node name="StaticBody3D2" type="StaticBody3D" parent="World"]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -8.77833, 1.4911, -3.07634)
@@ -63,9 +67,14 @@ shape = SubResource("BoxShape3D_0v1a8")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="World"]
 transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 0, 0, 0)
+light_energy = 1.2
+light_color = Color(1, 0.956863, 0.901961, 1)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("Environment_1")
+
+[node name="StaticBody3D4" parent="World" instance=ExtResource("2_x4m3u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.17762, -0.5, -7.05116)
 
 [node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)
@@ -80,6 +89,24 @@ form_id = &"rockform"
 model_scene = ExtResource("4_0m4rv")
 
 [node name="CharacterHolder" type="Node3D" parent="."]
+
+[node name="CameraRig" type="Node3D" parent="."]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0, 1.5, 0)
+spring_length = 6.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 0.000161303, -0.00847077, -5.20452e-05)
+current = true
+
+[node name="CameraOrbit" type="Node" parent="CameraRig"]
+script = ExtResource("5_camorbit")
+spring_arm_path = NodePath("../SpringArm3D")
+
+[node name="CameraShake" type="Node" parent="CameraRig"]
+script = ExtResource("6_shake")
+target_path = NodePath("../SpringArm3D")
 
 [node name="RetroPost" type="CanvasLayer" parent="."]
 

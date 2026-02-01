@@ -4,6 +4,9 @@ extends Node
 @export var cam_sens: float = 0.003
 @export var cam_pitch_min: float = deg_to_rad(-50.0)
 @export var cam_pitch_max: float = deg_to_rad(15.0)
+@export var zoom_min: float = 2.5
+@export var zoom_max: float = 10.0
+@export var zoom_step: float = 0.6
 
 var cam_yaw: float = 0.0
 var cam_pitch: float = 0.0
@@ -22,6 +25,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			else:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_adjust_zoom(-zoom_step)
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_adjust_zoom(zoom_step)
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= event.relative.x * cam_sens
@@ -31,6 +38,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if spring_arm != null:
 			spring_arm.rotation.y = cam_yaw
 			spring_arm.rotation.x = cam_pitch
+
+func _adjust_zoom(delta: float) -> void:
+	if spring_arm == null:
+		return
+	var next_len := clamp(spring_arm.spring_length + delta, zoom_min, zoom_max)
+	spring_arm.spring_length = next_len
 
 func _get_spring_arm() -> SpringArm3D:
 	if spring_arm_path != NodePath(""):

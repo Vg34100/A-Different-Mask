@@ -8,16 +8,19 @@ extends Node3D
 @export var rockform_mask_scene: PackedScene
 @export var default_mask_form: StringName = &"dart"
 @export var mask_offset: Vector3 = Vector3(2, 0.5, 0)
-@export var camera_blend_time: float = 0.25
+@export var camera_rig_path: NodePath = NodePath("CameraRig")
+@export var camera_follow_speed: float = 10.0
+@export var camera_target_offset: Vector3 = Vector3(0, 1.2, 0)
 
 @onready var holder: Node3D = $CharacterHolder
 @onready var spawn: Marker3D = $Spawn
+@onready var camera_rig: Node3D = _get_camera_rig()
 
 var active: CharacterBody3D
+var active_form_id: StringName = &"player"
 var form_scenes: Dictionary = {}
 var mask_models: Dictionary = {}
-var active_blend_cam: Camera3D
-var active_blend_tween: Tween
+var mask_spawn_xforms: Dictionary = {}
 
 func _ready() -> void:
 	if player_scene == null:
@@ -51,25 +54,32 @@ func _ready() -> void:
 		for mask in existing_masks:
 			if mask.get("model_scene") == null:
 				_assign_mask(mask, default_mask_form)
+			_register_mask_spawn(mask)
 			_connect_mask(mask)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("transform_back"):
 		_transform_back()
 
+func _process(delta: float) -> void:
+	if active == null or camera_rig == null:
+		return
+	var target_pos := active.global_position + camera_target_offset
+	camera_rig.global_position = camera_rig.global_position.lerp(target_pos, clamp(camera_follow_speed * delta, 0.0, 1.0))
+
 func _spawn_player(spawn_xform: Transform3D) -> void:
-	_set_active(player_scene, spawn_xform)
+	_set_active(player_scene, spawn_xform, &"player")
 
 func _spawn_form(form_id: StringName, spawn_xform: Transform3D) -> void:
 	var key := String(form_id)
 	if not form_scenes.has(key):
 		return
-	_set_active(form_scenes[key], spawn_xform)
+	_set_active(form_scenes[key], spawn_xform, form_id)
 
-func _set_active(scene: PackedScene, spawn_xform: Transform3D) -> void:
+func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringName) -> void:
 	var old_active := active
-	var old_cam := _find_camera(old_active)
 	var old_velocity := Vector3.ZERO
+	var old_form_id := active_form_id
 	if old_active != null:
 		old_velocity = old_active.velocity
 		old_active.queue_free()
@@ -78,12 +88,18 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D) -> void:
 	holder.add_child(active)
 	active.global_transform = spawn_xform
 	active.velocity = old_velocity
+	active_form_id = form_id
 
 	if not active.is_in_group("controllable"):
 		active.add_to_group("controllable")
 
-	var new_cam := _find_camera(active)
-	_blend_camera(old_cam, new_cam)
+	_disable_character_cameras(active)
+	_override_movement_camera(active)
+	if camera_rig != null:
+		camera_rig.global_position = active.global_position + camera_target_offset
+
+	if old_form_id != &"player":
+		_respawn_mask(old_form_id)
 
 func _spawn_mask(form_id: StringName) -> void:
 	var mask := mask_scene.instantiate()
@@ -91,6 +107,7 @@ func _spawn_mask(form_id: StringName) -> void:
 	mask.global_position = spawn.global_position + mask_offset
 
 	_assign_mask(mask, form_id)
+	_register_mask_spawn(mask)
 	_connect_mask(mask)
 
 func _assign_mask(mask: Node, form_id: StringName) -> void:
@@ -101,6 +118,18 @@ func _assign_mask(mask: Node, form_id: StringName) -> void:
 	var key := String(form_id)
 	if mask_models.has(key):
 		mask.set("model_scene", mask_models[key])
+
+func _register_mask_spawn(mask: Node) -> void:
+	if mask == null:
+		return
+	var form_id := mask.get("form_id")
+	if form_id == null:
+		return
+	if not mask_spawn_xforms.has(String(form_id)):
+		if mask.has_method("get_spawn_transform"):
+			mask_spawn_xforms[String(form_id)] = mask.call("get_spawn_transform")
+		else:
+			mask_spawn_xforms[String(form_id)] = mask.global_transform
 
 func _connect_mask(mask: Node) -> void:
 	if mask != null and mask.has_signal("picked_up"):
@@ -114,6 +143,7 @@ func _on_mask_picked(mask_node: Node) -> void:
 		var value = mask_node.get("form_id")
 		if value != null:
 			form_id = value
+		_register_mask_spawn(mask_node)
 
 	mask_node.queue_free()
 	_spawn_form(form_id, spawn_xform)
@@ -123,53 +153,44 @@ func _transform_back() -> void:
 		return
 
 	var spawn_xform := active.global_transform
+	var old_form_id := active_form_id
 	_spawn_player(spawn_xform)
-	_spawn_mask(default_mask_form)
+	if old_form_id != &"player":
+		_respawn_mask(old_form_id)
 
-func _find_camera(node: Node) -> Camera3D:
+func _respawn_mask(form_id: StringName) -> void:
+	var key := String(form_id)
+	if not mask_spawn_xforms.has(key):
+		return
+	var mask := mask_scene.instantiate()
+	add_child(mask)
+	mask.global_transform = mask_spawn_xforms[key]
+	_assign_mask(mask, form_id)
+	_connect_mask(mask)
+
+func _disable_character_cameras(node: Node) -> void:
 	if node == null:
-		return null
-	for child in node.get_children():
-		if child is Camera3D:
-			return child
-	return node.find_child("Camera3D", true, false) as Camera3D
-
-func _blend_camera(old_cam: Camera3D, new_cam: Camera3D) -> void:
-	if old_cam == null or new_cam == null:
-		if new_cam != null and is_instance_valid(new_cam):
-			new_cam.current = true
-		elif old_cam != null and is_instance_valid(old_cam):
-			old_cam.current = true
 		return
+	var cams := node.find_children("*", "Camera3D", true, false)
+	for cam in cams:
+		var c := cam as Camera3D
+		if c != null:
+			c.current = false
 
-	if old_cam == new_cam:
-		old_cam.current = true
+func _override_movement_camera(node: Node) -> void:
+	if camera_rig == null:
 		return
+	var rig_cam := camera_rig.find_child("Camera3D", true, false) as Camera3D
+	if rig_cam == null:
+		return
+	var nodes := node.find_children("*", "Node", true, false)
+	for n in nodes:
+		if n.has_method("set_camera_override"):
+			n.call("set_camera_override", rig_cam)
+		elif n.has_variable("camera_path"):
+			n.set("camera_path", rig_cam.get_path())
 
-	if active_blend_tween != null:
-		active_blend_tween.kill()
-		active_blend_tween = null
-	if active_blend_cam != null:
-		active_blend_cam.queue_free()
-		active_blend_cam = null
-
-	var blend_cam := Camera3D.new()
-	add_child(blend_cam)
-	blend_cam.current = true
-	blend_cam.global_transform = old_cam.global_transform
-	new_cam.current = false
-	active_blend_cam = blend_cam
-
-	var tween := create_tween()
-	active_blend_tween = tween
-	tween.tween_property(blend_cam, "global_transform", new_cam.global_transform, camera_blend_time)
-	tween.tween_callback(Callable(self, "_finish_camera_blend").bind(new_cam, blend_cam))
-
-func _finish_camera_blend(new_cam: Camera3D, blend_cam: Camera3D) -> void:
-	if new_cam != null and is_instance_valid(new_cam):
-		new_cam.current = true
-	if blend_cam != null and is_instance_valid(blend_cam):
-		blend_cam.queue_free()
-	if active_blend_cam == blend_cam:
-		active_blend_cam = null
-	active_blend_tween = null
+func _get_camera_rig() -> Node3D:
+	if camera_rig_path != NodePath(""):
+		return get_node_or_null(camera_rig_path) as Node3D
+	return get_node_or_null("CameraRig") as Node3D

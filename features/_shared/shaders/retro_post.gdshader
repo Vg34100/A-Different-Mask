@@ -7,6 +7,9 @@ uniform float pixel_size = 1.0;
 uniform float color_levels = 6.0;
 uniform float dither_strength = 0.15;
 uniform float wobble_amount = 0.0015;
+uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float contrast = 1.0;
+uniform float saturation = 1.0;
 
 float bayer4x4(vec2 p) {
 	int x = int(mod(p.x, 4.0));
@@ -45,6 +48,12 @@ void fragment() {
 	float threshold = (bayer4x4(pixel) / 16.0) - 0.5;
 	vec3 dithered = color.rgb + threshold * dither_strength;
 	vec3 q = quantize(dithered, color_levels);
+
+	// Simple grade: contrast + saturation + warm tint
+	q = (q - 0.5) * contrast + 0.5;
+	float luma = dot(q, vec3(0.2126, 0.7152, 0.0722));
+	q = mix(vec3(luma), q, saturation);
+	q *= tint.rgb;
 
 	COLOR = vec4(q, color.a);
 }

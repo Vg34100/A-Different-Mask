@@ -32,10 +32,12 @@ var hover_mode: bool = false
 
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
+var cam_override: Camera3D
 @onready var model_root: Node3D = _get_model_root()
 
 func _physics_process(delta: float) -> void:
-	if body == null or cam == null:
+	var use_cam := cam_override if cam_override != null else cam
+	if body == null or use_cam == null:
 		return
 
 	if hover_timer > 0.0 and not body.is_on_floor():
@@ -60,11 +62,11 @@ func _physics_process(delta: float) -> void:
 	if input_vec.length() > 1.0:
 		input_vec = input_vec.normalized()
 
-	var cam_forward: Vector3 = -cam.global_transform.basis.z
+	var cam_forward: Vector3 = -use_cam.global_transform.basis.z
 	cam_forward.y = 0.0
 	cam_forward = cam_forward.normalized()
 
-	var cam_right: Vector3 = cam.global_transform.basis.x
+	var cam_right: Vector3 = use_cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
 
@@ -145,6 +147,9 @@ func _get_camera() -> Camera3D:
 	if camera_path != NodePath(""):
 		return get_node_or_null(camera_path) as Camera3D
 	return get_node_or_null("../SpringArm3D/Camera3D") as Camera3D
+
+func set_camera_override(new_cam: Camera3D) -> void:
+	cam_override = new_cam
 
 func _get_model_root() -> Node3D:
 	if model_root_path != NodePath(""):
