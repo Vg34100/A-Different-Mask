@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3 uid="uid://d2f1f1xw4e7p1"]
+
+[ext_resource type="Script" path="res://features/rockform/rockform.gd" id="1_rkroot"]
+[ext_resource type="PackedScene" uid="uid://d1xq2yap5w4tq" path="res://features/rockform/rockform.glb" id="2_rkmodel"]
+[ext_resource type="Script" path="res://features/rockform/components/RockformMovementComponent.gd" id="3_rkmove"]
+[ext_resource type="Script" path="res://features/rockform/components/RockformAnimationComponent.gd" id="4_rkanim"]
+[ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="5_cam"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rock"]
+height = 1.6
+radius = 0.6
+
+[node name="Rockform" type="CharacterBody3D"]
+script = ExtResource("1_rkroot")
+
+[node name="Model" parent="." instance=ExtResource("2_rkmodel")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_rock")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="."]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0, 1.4, 0)
+spring_length = 7.0
+
+[node name="Camera3D" type="Camera3D" parent="SpringArm3D"]
+transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 0.000161303, -0.00847077, -5.20452e-05)
+
+[node name="CameraOrbit" type="Node" parent="."]
+script = ExtResource("5_cam")
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("3_rkmove")
+
+[node name="Animation" type="Node" parent="."]
+script = ExtResource("4_rkanim")

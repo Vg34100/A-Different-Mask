@@ -9,6 +9,8 @@
 [node name="Mask" type="Area3D"]
 script = ExtResource("1_4jn58")
 
+[node name="ModelRoot" type="Node3D" parent="."]
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_cc2f6")
 
