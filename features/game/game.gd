@@ -247,7 +247,14 @@ func _on_mask_picked(mask_node: Node) -> void:
 			form_id = value
 		if form_id == active_form_id:
 			return
-		var key: String = String(form_id)
+	var key: String = String(form_id)
+	var allow_update: bool = true
+	if mask_spawn_xforms.has(key):
+		var existing: Transform3D = mask_spawn_xforms[key]
+		var current: Transform3D = mask_node.call("get_spawn_transform") if mask_node.has_method("get_spawn_transform") else mask_node.global_transform
+		if existing.origin.distance_to(current.origin) > 0.5:
+			allow_update = false
+	if allow_update:
 		if mask_node.has_method("get_spawn_transform"):
 			mask_spawn_xforms[key] = mask_node.call("get_spawn_transform")
 		else:

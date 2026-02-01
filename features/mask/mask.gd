@@ -13,13 +13,14 @@ var _is_ready: bool = false
 
 func _ready() -> void:
 	add_to_group("mask_pickup")
-	monitoring = true
-	monitorable = true
+	set_deferred("monitoring", true)
+	set_deferred("monitorable", true)
 	spawn_transform = global_transform
 	body_entered.connect(_on_body_entered)
 	_is_ready = true
 	_spawn_model()
 	_connect_game_manager()
+	_register_spawn_deferred()
 	if pickup_grace > 0.0:
 		_arm_pickup(pickup_grace)
 
@@ -85,3 +86,12 @@ func _arm_pickup(delay: float) -> void:
 
 func arm_pickup(delay: float = 0.25) -> void:
 	_arm_pickup(delay)
+
+func _register_spawn_deferred() -> void:
+	await get_tree().process_frame
+	var games: Array = get_tree().get_nodes_in_group("game_manager")
+	if games.is_empty():
+		return
+	var game: Node = games[0]
+	if game.has_method("_register_mask_spawn"):
+		game.call("_register_mask_spawn", self)
