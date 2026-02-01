@@ -24,8 +24,8 @@ func _process(delta: float) -> void:
 
 	if time_left > 0.0:
 		time_left = max(time_left - delta, 0.0)
-		var t := float(Time.get_ticks_msec()) * 0.001
-		var offset := Vector3(
+		var t: float = float(Time.get_ticks_msec()) * 0.001
+		var offset: Vector3 = Vector3(
 			sin(t * frequency),
 			sin(t * frequency * 1.3 + 2.1),
 			sin(t * frequency * 0.7 + 4.2)

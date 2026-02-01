@@ -32,7 +32,7 @@ func _try_shoot() -> void:
 	shoot_timer = shoot_cooldown
 	shoot_recoil = 1.0
 
-	var p := projectile_scene.instantiate()
+	var p: Node = projectile_scene.instantiate()
 	if p == null or model_root == null or snout2 == null:
 		return
 
@@ -49,7 +49,7 @@ func _try_shoot() -> void:
 	if p.has_method("setup"):
 		p.call("setup", forward, get_parent())
 
-	var parent_body := get_parent() as CharacterBody3D
+	var parent_body: CharacterBody3D = get_parent() as CharacterBody3D
 	if parent_body != null:
 		parent_body.velocity -= forward * recoil_strength
 

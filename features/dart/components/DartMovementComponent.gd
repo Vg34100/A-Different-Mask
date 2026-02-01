@@ -33,11 +33,12 @@ var hover_mode: bool = false
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
 var cam_override: Camera3D
+var current_cam: Camera3D
 @onready var model_root: Node3D = _get_model_root()
 
 func _physics_process(delta: float) -> void:
-	var use_cam := cam_override if cam_override != null else cam
-	if body == null or use_cam == null:
+	current_cam = cam_override if cam_override != null else cam
+	if body == null or current_cam == null:
 		return
 
 	if hover_timer > 0.0 and not body.is_on_floor():
@@ -62,11 +63,11 @@ func _physics_process(delta: float) -> void:
 	if input_vec.length() > 1.0:
 		input_vec = input_vec.normalized()
 
-	var cam_forward: Vector3 = -use_cam.global_transform.basis.z
+	var cam_forward: Vector3 = -current_cam.global_transform.basis.z
 	cam_forward.y = 0.0
 	cam_forward = cam_forward.normalized()
 
-	var cam_right: Vector3 = use_cam.global_transform.basis.x
+	var cam_right: Vector3 = current_cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
 
@@ -124,7 +125,7 @@ func _update_charge_and_boost(delta: float) -> void:
 			boost_timer = 0.0
 
 func _apply_vertical_physics(delta: float) -> void:
-	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+	var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 
 	if body.is_on_floor():
 		return

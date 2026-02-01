@@ -31,6 +31,20 @@ script = ExtResource("5_cam")
 
 [node name="Movement" type="Node" parent="."]
 script = ExtResource("3_rkmove")
+body_path = null
+camera_path = null
+model_root_path = null
+move_speed = null
+accel = null
+air_accel = null
+turn_speed = null
+model_yaw_offset_deg = null
+charge_time = null
+roll_duration = null
+roll_speed = null
+pound_lift_velocity = null
+pound_down_speed = null
+pound_cooldown = null
 
 [node name="Animation" type="Node" parent="."]
 script = ExtResource("4_rkanim")

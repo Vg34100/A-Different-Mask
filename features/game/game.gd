@@ -47,7 +47,7 @@ func _ready() -> void:
 
 	_spawn_player(spawn.global_transform)
 
-	var existing_masks := get_tree().get_nodes_in_group("mask_pickup")
+	var existing_masks: Array = get_tree().get_nodes_in_group("mask_pickup")
 	if existing_masks.is_empty():
 		_spawn_mask(default_mask_form)
 	else:
@@ -64,22 +64,22 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if active == null or camera_rig == null:
 		return
-	var target_pos := active.global_position + camera_target_offset
+	var target_pos: Vector3 = active.global_position + camera_target_offset
 	camera_rig.global_position = camera_rig.global_position.lerp(target_pos, clamp(camera_follow_speed * delta, 0.0, 1.0))
 
 func _spawn_player(spawn_xform: Transform3D) -> void:
 	_set_active(player_scene, spawn_xform, &"player")
 
 func _spawn_form(form_id: StringName, spawn_xform: Transform3D) -> void:
-	var key := String(form_id)
+	var key: String = String(form_id)
 	if not form_scenes.has(key):
 		return
 	_set_active(form_scenes[key], spawn_xform, form_id)
 
 func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringName) -> void:
-	var old_active := active
-	var old_velocity := Vector3.ZERO
-	var old_form_id := active_form_id
+	var old_active: CharacterBody3D = active
+	var old_velocity: Vector3 = Vector3.ZERO
+	var old_form_id: StringName = active_form_id
 	if old_active != null:
 		old_velocity = old_active.velocity
 		old_active.queue_free()
@@ -102,7 +102,7 @@ func _set_active(scene: PackedScene, spawn_xform: Transform3D, form_id: StringNa
 		_respawn_mask(old_form_id)
 
 func _spawn_mask(form_id: StringName) -> void:
-	var mask := mask_scene.instantiate()
+	var mask: Node = mask_scene.instantiate()
 	add_child(mask)
 	mask.global_position = spawn.global_position + mask_offset
 
@@ -115,14 +115,14 @@ func _assign_mask(mask: Node, form_id: StringName) -> void:
 		return
 	mask.set("form_id", form_id)
 
-	var key := String(form_id)
+	var key: String = String(form_id)
 	if mask_models.has(key):
 		mask.set("model_scene", mask_models[key])
 
 func _register_mask_spawn(mask: Node) -> void:
 	if mask == null:
 		return
-	var form_id := mask.get("form_id")
+	var form_id = mask.get("form_id")
 	if form_id == null:
 		return
 	if not mask_spawn_xforms.has(String(form_id)):
@@ -136,8 +136,8 @@ func _connect_mask(mask: Node) -> void:
 		mask.picked_up.connect(_on_mask_picked)
 
 func _on_mask_picked(mask_node: Node) -> void:
-	var spawn_xform := active.global_transform if active != null else spawn.global_transform
-	var form_id := default_mask_form
+	var spawn_xform: Transform3D = active.global_transform if active != null else spawn.global_transform
+	var form_id: StringName = default_mask_form
 
 	if mask_node != null:
 		var value = mask_node.get("form_id")
@@ -152,17 +152,17 @@ func _transform_back() -> void:
 	if active == null:
 		return
 
-	var spawn_xform := active.global_transform
-	var old_form_id := active_form_id
+	var spawn_xform: Transform3D = active.global_transform
+	var old_form_id: StringName = active_form_id
 	_spawn_player(spawn_xform)
 	if old_form_id != &"player":
 		_respawn_mask(old_form_id)
 
 func _respawn_mask(form_id: StringName) -> void:
-	var key := String(form_id)
+	var key: String = String(form_id)
 	if not mask_spawn_xforms.has(key):
 		return
-	var mask := mask_scene.instantiate()
+	var mask: Node = mask_scene.instantiate()
 	add_child(mask)
 	mask.global_transform = mask_spawn_xforms[key]
 	_assign_mask(mask, form_id)
@@ -171,26 +171,35 @@ func _respawn_mask(form_id: StringName) -> void:
 func _disable_character_cameras(node: Node) -> void:
 	if node == null:
 		return
-	var cams := node.find_children("*", "Camera3D", true, false)
+	var cams: Array = node.find_children("*", "Camera3D", true, false)
 	for cam in cams:
-		var c := cam as Camera3D
+		var c: Camera3D = cam as Camera3D
 		if c != null:
 			c.current = false
 
 func _override_movement_camera(node: Node) -> void:
 	if camera_rig == null:
 		return
-	var rig_cam := camera_rig.find_child("Camera3D", true, false) as Camera3D
+	var rig_cam: Camera3D = camera_rig.find_child("Camera3D", true, false) as Camera3D
 	if rig_cam == null:
 		return
-	var nodes := node.find_children("*", "Node", true, false)
+	var nodes: Array = node.find_children("*", "Node", true, false)
 	for n in nodes:
 		if n.has_method("set_camera_override"):
 			n.call("set_camera_override", rig_cam)
-		elif n.has_variable("camera_path"):
+		elif _node_has_property(n, "camera_path"):
 			n.set("camera_path", rig_cam.get_path())
 
 func _get_camera_rig() -> Node3D:
 	if camera_rig_path != NodePath(""):
 		return get_node_or_null(camera_rig_path) as Node3D
 	return get_node_or_null("CameraRig") as Node3D
+
+func _node_has_property(node: Node, prop_name: String) -> bool:
+	if node == null:
+		return false
+	var props: Array = node.get_property_list()
+	for prop in props:
+		if prop.has("name") and prop["name"] == prop_name:
+			return true
+	return false

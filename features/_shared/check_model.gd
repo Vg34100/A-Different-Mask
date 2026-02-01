@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-@onready var model := $Model
+@onready var model: Node3D = $Model
 
 func _ready() -> void:
 	print("MODEL PATH: ", model.get_path())

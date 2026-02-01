@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _adjust_zoom(delta: float) -> void:
 	if spring_arm == null:
 		return
-	var next_len := clamp(spring_arm.spring_length + delta, zoom_min, zoom_max)
+	var next_len: float = clamp(spring_arm.spring_length + delta, zoom_min, zoom_max)
 	spring_arm.spring_length = next_len
 
 func _get_spring_arm() -> SpringArm3D:

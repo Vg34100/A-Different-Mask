@@ -61,12 +61,12 @@ func _physics_process(delta: float) -> void:
 	if head != null:
 		head.rotation.x = base_head_rot.x + head_wobble
 
-	var shoot_recoil := _get_shoot_recoil()
+	var shoot_recoil: float = _get_shoot_recoil()
 	if snout2 != null:
 		snout2.rotation.x = base_snout_rot.x + (-0.35 * shoot_recoil)
 
-	var charge_timer := _get_movement_value("charge_timer", 0.0)
-	var charge_time := _get_movement_value("charge_time", 1.0)
+	var charge_timer: float = _get_movement_value("charge_timer", 0.0)
+	var charge_time: float = _get_movement_value("charge_time", 1.0)
 
 	var squash: float = 0.0
 	if charge_timer > 0.0 and body.is_on_floor():
@@ -79,8 +79,8 @@ func _physics_process(delta: float) -> void:
 	target_scale.z = base_body_scale.z * (1.0 + squash)
 	body_node.scale = body_node.scale.lerp(target_scale, 12.0 * delta)
 
-	var hover_timer := _get_movement_value("hover_timer", 0.0)
-	var boost_timer := _get_movement_value("boost_timer", 0.0)
+	var hover_timer: float = _get_movement_value("hover_timer", 0.0)
+	var boost_timer: float = _get_movement_value("boost_timer", 0.0)
 
 	var spin_speed: float = 0.0
 	if not body.is_on_floor():

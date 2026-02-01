@@ -37,12 +37,13 @@ var roll_dir: Vector3 = Vector3.ZERO
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
 var cam_override: Camera3D
+var current_cam: Camera3D
 @onready var model_root: Node3D = _get_model_root()
 @onready var shaker: Node = _get_shaker()
 
 func _physics_process(delta: float) -> void:
-	var use_cam := cam_override if cam_override != null else cam
-	if body == null or use_cam == null:
+	current_cam = cam_override if cam_override != null else cam
+	if body == null or current_cam == null:
 		return
 
 	pound_cooldown_timer = max(pound_cooldown_timer - delta, 0.0)
@@ -67,10 +68,10 @@ func _physics_process(delta: float) -> void:
 	_update_pound_anim(delta)
 
 	if model_root != null:
-		var hspeed := Vector2(body.velocity.x, body.velocity.z).length()
+		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
 		if hspeed > 0.05:
-		var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
-		model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
+			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
+			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
 
 func _apply_walk_move(delta: float) -> void:
 	var input_vec: Vector2 = Vector2(
@@ -80,11 +81,11 @@ func _apply_walk_move(delta: float) -> void:
 	if input_vec.length() > 1.0:
 		input_vec = input_vec.normalized()
 
-	var cam_forward: Vector3 = -use_cam.global_transform.basis.z
+	var cam_forward: Vector3 = -current_cam.global_transform.basis.z
 	cam_forward.y = 0.0
 	cam_forward = cam_forward.normalized()
 
-	var cam_right: Vector3 = use_cam.global_transform.basis.x
+	var cam_right: Vector3 = current_cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
 
@@ -92,9 +93,9 @@ func _apply_walk_move(delta: float) -> void:
 	if move_dir.length() > 0.0:
 		move_dir = move_dir.normalized()
 
-	var target_hvel := move_dir * move_speed
-	var current_hvel := Vector3(body.velocity.x, 0.0, body.velocity.z)
-	var use_accel := accel if body.is_on_floor() else air_accel
+	var target_hvel: Vector3 = move_dir * move_speed
+	var current_hvel: Vector3 = Vector3(body.velocity.x, 0.0, body.velocity.z)
+	var use_accel: float = accel if body.is_on_floor() else air_accel
 
 	current_hvel = current_hvel.move_toward(target_hvel, use_accel * delta)
 	body.velocity.x = current_hvel.x
@@ -148,14 +149,14 @@ func _update_pound(delta: float) -> void:
 func _handle_roll_collisions() -> void:
 	if roll_timer <= 0.0:
 		return
-	var count := body.get_slide_collision_count()
+	var count: int = body.get_slide_collision_count()
 	if count <= 0:
 		return
 	for i in range(count):
-		var col := body.get_slide_collision(i)
+		var col: KinematicCollision3D = body.get_slide_collision(i)
 		if col == null:
 			continue
-		var n := col.get_normal()
+		var n: Vector3 = col.get_normal()
 		if abs(n.y) < 0.2:
 			roll_timer = 0.0
 			roll_stun_timer = roll_stun_time
@@ -203,5 +204,5 @@ func _get_model_root() -> Node3D:
 func _get_shaker() -> Node:
 	if shake_path != NodePath(""):
 		return get_node_or_null(shake_path)
-	var nodes := get_tree().get_nodes_in_group("camera_shake")
+	var nodes: Array = get_tree().get_nodes_in_group("camera_shake")
 	return nodes[0] if nodes.size() > 0 else null

@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	if body == null or torso == null or head == null:
 		return
 
-	var hspeed := Vector2(body.velocity.x, body.velocity.z).length()
+	var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
 	var run_weight: float = clamp(hspeed / move_speed, 0.0, 1.0) * (1.0 if body.is_on_floor() else 0.0)
 	var air_weight: float = 0.0 if body.is_on_floor() else 1.0
 

@@ -25,7 +25,7 @@ func _spawn_model() -> void:
 	if model_scene == null or model_root == null:
 		return
 
-	var model := model_scene.instantiate()
+	var model: Node = model_scene.instantiate()
 	model_root.add_child(model)
 
 	if placeholder != null:

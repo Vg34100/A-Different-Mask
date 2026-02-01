@@ -22,11 +22,12 @@ var jump_buffer_timer: float = 0.0
 @onready var body: CharacterBody3D = _get_body()
 @onready var cam: Camera3D = _get_camera()
 var cam_override: Camera3D
+var current_cam: Camera3D
 @onready var model_root: Node3D = _get_model_root()
 
 func _physics_process(delta: float) -> void:
-	var use_cam := cam_override if cam_override != null else cam
-	if body == null or use_cam == null:
+	current_cam = cam_override if cam_override != null else cam
+	if body == null or current_cam == null:
 		return
 
 	if body.is_on_floor():
@@ -49,29 +50,29 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_released("jump") and body.velocity.y > 0.0:
 		body.velocity.y *= jump_cut
 
-	var input_vec := Vector2(
+	var input_vec: Vector2 = Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
 	)
 	if input_vec.length() > 1.0:
 		input_vec = input_vec.normalized()
 
-	var cam_forward := -use_cam.global_transform.basis.z
+	var cam_forward: Vector3 = -current_cam.global_transform.basis.z
 	cam_forward.y = 0.0
 	cam_forward = cam_forward.normalized()
 
-	var cam_right := use_cam.global_transform.basis.x
+	var cam_right: Vector3 = current_cam.global_transform.basis.x
 	cam_right.y = 0.0
 	cam_right = cam_right.normalized()
 
-	var move_dir := (cam_right * input_vec.x + cam_forward * input_vec.y)
+	var move_dir: Vector3 = (cam_right * input_vec.x + cam_forward * input_vec.y)
 	if move_dir.length() > 0.0:
 		move_dir = move_dir.normalized()
 
-	var target_hvel := move_dir * move_speed
-	var current_hvel := Vector3(body.velocity.x, 0.0, body.velocity.z)
+	var target_hvel: Vector3 = move_dir * move_speed
+	var current_hvel: Vector3 = Vector3(body.velocity.x, 0.0, body.velocity.z)
 
-	var use_accel := accel if body.is_on_floor() else air_accel
+	var use_accel: float = accel if body.is_on_floor() else air_accel
 	current_hvel = current_hvel.move_toward(target_hvel, use_accel * delta)
 
 	body.velocity.x = current_hvel.x
@@ -80,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	body.move_and_slide()
 
 	if model_root != null:
-		var hspeed := Vector2(body.velocity.x, body.velocity.z).length()
+		var hspeed: float = Vector2(body.velocity.x, body.velocity.z).length()
 		if hspeed > 0.05:
 			var target_yaw: float = atan2(body.velocity.x, body.velocity.z) + deg_to_rad(model_yaw_offset_deg)
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, turn_speed * delta)
