@@ -7,6 +7,7 @@
 [sub_resource type="BoxMesh" id="BoxMesh_3w3ei"]
 
 [node name="Mask" type="Area3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 script = ExtResource("1_4jn58")
 
 [node name="ModelRoot" type="Node3D" parent="."]

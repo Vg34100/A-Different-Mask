@@ -1,14 +1,19 @@
-[gd_scene load_steps=3 format=3 uid="uid://s4b5n6m7p8q9r"]
+[gd_scene load_steps=5 format=3 uid="uid://b8yyb6osp1a5q"]
 
 [ext_resource type="Script" path="res://features/mechanics/BouncePad.gd" id="1_bp"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bp"]
 size = Vector3(1.2, 0.3, 1.2)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5dct2"]
+albedo_color = Color(0, 0.729412, 0, 1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_bp"]
+material = SubResource("StandardMaterial3D_5dct2")
 size = Vector3(1.2, 0.2, 1.2)
 
 [node name="BouncePad" type="Area3D"]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0)
 script = ExtResource("1_bp")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

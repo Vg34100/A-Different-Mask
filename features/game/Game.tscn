@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://features/game/game.gd" id="1_ucn7y"]
 [ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="2_7lyqw"]
-[ext_resource type="PackedScene" uid="uid://clumsjmuo3gav" path="res://features/game/simple_platform.tscn" id="2_x4m3u"]
+[ext_resource type="PackedScene" uid="uid://clumsjmuo3gav" path="res://features/mechanics/simple_platform.tscn" id="2_x4m3u"]
 [ext_resource type="PackedScene" uid="uid://duwmeul7nddwf" path="res://features/dart/dartmask.glb" id="3_aqo60"]
 [ext_resource type="PackedScene" uid="uid://cw64n6mmlw1a4" path="res://features/collectibles/Coin.tscn" id="3_axsek"]
 [ext_resource type="Shader" path="res://features/_shared/shaders/retro_post.gdshader" id="3_retro"]
@@ -26,11 +26,11 @@
 [ext_resource type="PackedScene" uid="uid://cgpqpbbvvc7b5" path="res://features/mechanics/woodland/SeedPod.tscn" id="19_seedpod"]
 [ext_resource type="PackedScene" uid="uid://ca2cwf6bmtth1" path="res://features/mechanics/woodland/LeafRing.tscn" id="20_leafring"]
 [ext_resource type="Script" path="res://features/audio/ProceduralSfx.gd" id="21_sfx"]
-[ext_resource type="PackedScene" path="res://features/mechanics/volcano/CrackedWall.tscn" id="22_cwall"]
-[ext_resource type="PackedScene" path="res://features/mechanics/volcano/FragileFloor.tscn" id="23_ffloor"]
-[ext_resource type="PackedScene" path="res://features/mechanics/volcano/LavaFloor.tscn" id="24_lava"]
+[ext_resource type="PackedScene" uid="uid://t0f5nbn4rop0" path="res://features/mechanics/volcano/CrackedWall.tscn" id="22_cwall"]
+[ext_resource type="PackedScene" uid="uid://ld7p2lphj7t" path="res://features/mechanics/volcano/FragileFloor.tscn" id="23_ffloor"]
+[ext_resource type="PackedScene" uid="uid://bwrddorsywnmp" path="res://features/mechanics/volcano/LavaFloor.tscn" id="24_lava"]
 [ext_resource type="PackedScene" path="res://features/mechanics/volcano/HeavySwitch.tscn" id="25_hswitch"]
-[ext_resource type="PackedScene" path="res://features/mechanics/volcano/HeavyGate.tscn" id="26_hgate"]
+[ext_resource type="PackedScene" uid="uid://c4mplco5sx3om" path="res://features/mechanics/volcano/HeavyGate.tscn" id="26_hgate"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_v01k5"]
 size = Vector3(20, 1, 20)
@@ -196,6 +196,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -6.1944)
 
 [node name="FragileFloor" parent="World/VolcanoTest" instance=ExtResource("23_ffloor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.15, -5.81454)
+
+[node name="FragileFloor2" parent="World/VolcanoTest" instance=ExtResource("23_ffloor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.15, -9.97154)
+
+[node name="FragileFloor3" parent="World/VolcanoTest" instance=ExtResource("23_ffloor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.31562, 0.15, -9.97154)
 
 [node name="LavaFloor" parent="World/VolcanoTest" instance=ExtResource("24_lava")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3057, 0.2, -0.859908)

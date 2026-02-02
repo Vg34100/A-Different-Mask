@@ -1,12 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://d3l1x8m4a7s9f"]
+[gd_scene load_steps=4 format=3 uid="uid://d3l1x8m4a7taf"]
 
 [ext_resource type="Script" path="res://features/collectibles/Star.gd" id="1_star"]
-[ext_resource type="PackedScene" path="res://features/collectibles/star.glb" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://de8ao7q3md11b" path="res://features/collectibles/star.glb" id="2_model"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_star"]
 radius = 0.45
 
 [node name="Star" type="Area3D"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 script = ExtResource("1_star")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

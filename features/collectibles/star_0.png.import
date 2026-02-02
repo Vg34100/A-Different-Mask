@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csd7uun4fspi3"
-path.s3tc="res://.godot/imported/star_0.png-a8981732d815d109607af219262f8564.s3tc.ctex"
+path.s3tc="res://.godot/imported/star_0.png-a96f96af1c25e485829b15daa48ee9a1.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -15,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://features/collectibles/star_0.png"
-dest_files=["res://.godot/imported/star_0.png-a8981732d815d109607af219262f8564.s3tc.ctex"]
+dest_files=["res://.godot/imported/star_0.png-a96f96af1c25e485829b15daa48ee9a1.s3tc.ctex"]
 
 [params]
 

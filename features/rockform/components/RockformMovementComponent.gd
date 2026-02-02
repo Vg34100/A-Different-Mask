@@ -105,6 +105,7 @@ func _update_roll_group() -> void:
 func _update_pound_group() -> void:
 	if body == null:
 		return
+	# Keep damage active during fall AND for a moment after landing
 	if pound_state == 2 or pound_damage_timer > 0.0:
 		if not body.is_in_group("damage_pound"):
 			body.add_to_group("damage_pound")
@@ -184,14 +185,14 @@ func _update_pound(delta: float) -> void:
 			pound_state = 2
 			body.velocity.y = -pound_down_speed
 	elif pound_state == 2:
-		body.velocity.y = min(body.velocity.y, -pound_down_speed)
-		if body.is_on_floor():
-			pound_state = 0
-			pound_timer = 0.0
-			pound_damage_timer = 0.25
-			if shaker != null and shaker.has_method("shake"):
-				shaker.call("shake", pound_shake_time, pound_shake_strength)
-			_play_sfx("play_rock_slam")
+			body.velocity.y = min(body.velocity.y, -pound_down_speed)
+			if body.is_on_floor() or was_grounded:  # Check if we just landed
+				pound_state = 0
+				pound_timer = 0.0
+				pound_damage_timer = 0.35  # Increased from 0.25 to give more time
+				if shaker != null and shaker.has_method("shake"):
+					shaker.call("shake", pound_shake_time, pound_shake_strength)
+				_play_sfx("play_rock_slam")
 
 func _handle_roll_collisions() -> void:
 	if roll_timer <= 0.0:

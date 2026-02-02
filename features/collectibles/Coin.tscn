@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://cw64n6mmlw1a4"]
 
 [ext_resource type="Script" path="res://features/collectibles/Coin.gd" id="1_coin"]
-[ext_resource type="PackedScene" path="res://features/collectibles/coins.glb" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://0d30i6m6rvws" path="res://features/collectibles/coins.glb" id="2_model"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_coin"]
 radius = 0.4

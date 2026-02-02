@@ -1,0 +1,68 @@
+[gd_scene load_steps=9 format=3 uid="uid://bcbdaw6ib1xk1"]
+
+[ext_resource type="Script" path="res://features/game/game.gd" id="1_qekvo"]
+[ext_resource type="Script" path="res://features/audio/ProceduralSfx.gd" id="7_4nvwf"]
+[ext_resource type="Script" path="res://features/health/HealthComponent.gd" id="20_uw2f7"]
+[ext_resource type="Script" path="res://features/_shared/components/CameraOrbitComponent.gd" id="21_83w5r"]
+[ext_resource type="Script" path="res://features/_shared/components/CameraShake.gd" id="22_3duoo"]
+[ext_resource type="Shader" path="res://features/_shared/shaders/retro_post.gdshader" id="23_4duo6"]
+[ext_resource type="PackedScene" uid="uid://c8e2m5w7h4r3b" path="res://features/game/HUD.tscn" id="24_xpg2b"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_retro"]
+shader = ExtResource("23_4duo6")
+shader_parameter/pixel_size = 1.0
+shader_parameter/color_levels = 12.0
+shader_parameter/dither_strength = 0.05
+shader_parameter/wobble_amount = 0.0005
+shader_parameter/tint = Color(1.06, 1.02, 0.98, 1)
+shader_parameter/contrast = 1.05
+shader_parameter/saturation = 1.12
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_qekvo")
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.250714, 0)
+
+[node name="CharacterHolder" type="Node3D" parent="."]
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("20_uw2f7")
+
+[node name="CameraRig" type="Node3D" parent="."]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 0, 1.5, 0.0106544)
+collision_mask = 0
+spring_length = 6.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+transform = Transform3D(1, 0, -2.98023e-08, 0, 1, 0, 2.98023e-08, 0, 1, 0.000161303, -0.00847077, -5.20452e-05)
+current = true
+
+[node name="CameraOrbit" type="Node" parent="CameraRig"]
+script = ExtResource("21_83w5r")
+spring_arm_path = NodePath("../SpringArm3D")
+
+[node name="CameraShake" type="Node" parent="CameraRig"]
+script = ExtResource("22_3duoo")
+target_path = NodePath("../SpringArm3D")
+
+[node name="RetroPost" type="CanvasLayer" parent="."]
+
+[node name="ColorRect" type="ColorRect" parent="RetroPost"]
+material = SubResource("ShaderMaterial_retro")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="HUDLayer" instance=ExtResource("24_xpg2b")]
+layout_mode = 3
+
+[node name="ProceduralSfx" type="Node" parent="."]
+script = ExtResource("7_4nvwf")

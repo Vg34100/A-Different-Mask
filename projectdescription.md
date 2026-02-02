@@ -50,3 +50,59 @@ inputs
 
 design goal
 - each form gets a distinct traversal identity and one combat utility, without adding more than 2 actives + 1 passive per form
+
+
+collectables:
+stars -
+  few per kingdom
+
+
+coins - 
+  many per kindgom
+  
+
+health:
+ player has 3 hit points, getting hit by anything makes you lost one hit point, get knocked back, invul frames, get back up
+ if dies - (mario odyssey style) loses coins, respawns at check point
+ bottomless pits = instant respawn
+
+check-point:
+  when passed by the player, will set a new respawn location in case of death
+  
+  
+  
+world mechanics
+  
+(1) Timed/moving Platforms
+  Rise, fall, or rotate
+(2) buttons/plates
+(3) breakable props
+create fence pillar or whatever that can just be broken by any damage dealing attack (player punch, dart projectile, rockform roll)
+(4) bounce pad
+(5) ladders
+only usable by player
+
+
+woodland mechanics (dart)
+(1) wind columns
+extends the darts hover
+(2) seed switches
+only hit by dart's projectiles, activates something
+(4) seed pods
+only hit by dart's projectiles, it spawns a temporary platform 
+temporary platforms blink before disappearing
+(3) leaf glide paths
+circular formations, when passed allows dart to hover longer to reach further or to the next circular formation
+
+
+
+volcano mechanics (rockform)
+(1) crashed walls
+ break via rockform roll only
+ (2) fragile floors
+ break via rockform ground pound only
+ (3) lava floors
+ can only be walked on without taking damage by rockform
+ - if another other form is on it, takes damage, does the mario thing where they lose control and run around spartically, then give some time of invulnurability with control to get away before another damage would occur
+ (4) heavy swithces
+  only pressed by weight (rockform)

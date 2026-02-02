@@ -1,15 +1,22 @@
-[gd_scene load_steps=4 format=3 uid="uid://v1s2w3i4t5ch"]
+[gd_scene load_steps=5 format=3 uid="uid://v1s2w3i4t5ch"]
 
 [ext_resource type="Script" path="res://features/mechanics/woodland/SeedSwitch.gd" id="1_ss"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ss"]
 size = Vector3(1, 0.3, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v07in"]
+albedo_color = Color(0.168627, 0.494118, 0.168627, 1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_ss"]
+material = SubResource("StandardMaterial3D_v07in")
 size = Vector3(1, 0.2, 1)
 
 [node name="SeedSwitch" type="Area3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
 script = ExtResource("1_ss")
+target_path = null
+reset_time = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_ss")

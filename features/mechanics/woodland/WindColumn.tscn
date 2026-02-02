@@ -1,13 +1,28 @@
-[gd_scene load_steps=3 format=3 uid="uid://w1i2n3d4c5o6l"]
+[gd_scene load_steps=5 format=3 uid="uid://dphppsrui5cer"]
 
 [ext_resource type="Script" path="res://features/mechanics/woodland/WindColumn.gd" id="1_wc"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_wc"]
+height = 6.0
 radius = 1.2
-height = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_apdrw"]
+albedo_color = Color(0.0823529, 1, 0.203922, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_whmgh"]
+material = SubResource("StandardMaterial3D_apdrw")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.1
 
 [node name="WindColumn" type="Area3D"]
 script = ExtResource("1_wc")
+lift_velocity = 3.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("CylinderShape3D_wc")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.968331, 0, 0, 0, 0.968331, 0, 0, 0, 0.968331, 0, 0, 0)
+mesh = SubResource("CylinderMesh_whmgh")

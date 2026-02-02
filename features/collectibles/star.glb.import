@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://de8ao7q3md11b"
-path="res://.godot/imported/star.glb-135edcfd16ef30c5811e13da429d2b7e.scn"
+path="res://.godot/imported/star.glb-f82f22b44b156c79ade397464a7b2008.scn"
 
 [deps]
 
 source_file="res://features/collectibles/star.glb"
-dest_files=["res://.godot/imported/star.glb-135edcfd16ef30c5811e13da429d2b7e.scn"]
+dest_files=["res://.godot/imported/star.glb-f82f22b44b156c79ade397464a7b2008.scn"]
 
 [params]
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://volcano_fragile_floor"]
+[gd_scene load_steps=6 format=3 uid="uid://ld7p2lphj7t"]
 
 [ext_resource type="Script" path="res://features/mechanics/BreakableProp.gd" id="1_break"]
 
@@ -9,12 +9,15 @@ size = Vector3(3, 0.3, 3)
 albedo_color = Color(0.4, 0.28, 0.2, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
-size = Vector3(3, 0.3, 3)
 material = SubResource("StandardMaterial3D_floor")
+size = Vector3(3, 0.3, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1n08q"]
+size = Vector3(3, 2, 3)
 
 [node name="FragileFloor" type="StaticBody3D"]
 script = ExtResource("1_break")
-break_on_groups = ["damage_pound"]
+break_on_groups = Array[String](["damage_pound"])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_floor")
@@ -25,4 +28,4 @@ mesh = SubResource("BoxMesh_floor")
 [node name="HitArea" type="Area3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HitArea"]
-shape = SubResource("BoxShape3D_floor")
+shape = SubResource("BoxShape3D_1n08q")

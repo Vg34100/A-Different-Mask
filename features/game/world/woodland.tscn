@@ -1,28 +1,37 @@
-[gd_scene load_steps=8 format=3 uid="uid://whkvmm38l71m"]
+[gd_scene load_steps=22 format=3 uid="uid://whkvmm38l71m"]
 
-[ext_resource type="PackedScene" uid="uid://clumsjmuo3gav" path="res://features/game/simple_platform.tscn" id="1_o642k"]
-[ext_resource type="PackedScene" uid="uid://wg6chhfnsnu3" path="res://features/dart/Dart.tscn" id="2_xy2v0"]
-[ext_resource type="Shader" path="res://features/_shared/shaders/retro_post.gdshader" id="3_1tpvy"]
-[ext_resource type="PackedScene" uid="uid://cj80uvecs70gy" path="res://features/player/Player.tscn" id="3_20e57"]
+[ext_resource type="PackedScene" uid="uid://clumsjmuo3gav" path="res://features/mechanics/simple_platform.tscn" id="1_o642k"]
+[ext_resource type="PackedScene" uid="uid://bgogkwwdmj3wg" path="res://features/mechanics/MovingPlatform.tscn" id="5_flxib"]
 [ext_resource type="PackedScene" uid="uid://cw64n6mmlw1a4" path="res://features/collectibles/Coin.tscn" id="5_gpxmh"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_b3wio"]
-shader = ExtResource("3_1tpvy")
-shader_parameter/pixel_size = 1.0
-shader_parameter/color_levels = 12.0
-shader_parameter/dither_strength = 0.05
-shader_parameter/wobble_amount = 0.0005
-shader_parameter/tint = Color(1.06, 1.02, 0.98, 1)
-shader_parameter/contrast = 1.05
-shader_parameter/saturation = 1.12
+[ext_resource type="PackedScene" uid="uid://poobvx3m8t0v" path="res://features/mechanics/BreakableProp.tscn" id="5_u0aaw"]
+[ext_resource type="PackedScene" uid="uid://d3l1x8m4a7taf" path="res://features/collectibles/Star.tscn" id="6_8j4uf"]
+[ext_resource type="PackedScene" uid="uid://dphppsrui5cer" path="res://features/mechanics/woodland/WindColumn.tscn" id="8_crd1y"]
+[ext_resource type="PackedScene" uid="uid://b8yyb6osp1a5q" path="res://features/mechanics/BouncePad.tscn" id="9_cugst"]
+[ext_resource type="PackedScene" uid="uid://v1s2w3i4t5ch" path="res://features/mechanics/woodland/SeedSwitch.tscn" id="10_vrnjc"]
+[ext_resource type="PackedScene" uid="uid://dhcepdpdpmogm" path="res://features/game/world/treeModel2.tscn" id="11_3tbxs"]
+[ext_resource type="PackedScene" uid="uid://ca2cwf6bmtth1" path="res://features/mechanics/woodland/LeafRing.tscn" id="11_l1cxm"]
+[ext_resource type="PackedScene" uid="uid://c2g52eon64pso" path="res://features/game/world/treemodel4.tscn" id="11_ynsna"]
+[ext_resource type="PackedScene" uid="uid://cpi8xmxvx7xw3" path="res://features/mechanics/woodland/TempPlatform.tscn" id="12_2yl3l"]
+[ext_resource type="PackedScene" uid="uid://bcbdaw6ib1xk1" path="res://features/game/GameShell.tscn" id="12_43h7l"]
+[ext_resource type="PackedScene" uid="uid://bghx141bjcy4" path="res://features/enemies/Chaser.tscn" id="12_375dv"]
+[ext_resource type="PackedScene" uid="uid://br6ly6570utk3" path="res://features/mechanics/woodland/seed_jail.tscn" id="12_jbels"]
+[ext_resource type="PackedScene" uid="uid://cgpqpbbvvc7b5" path="res://features/mechanics/woodland/SeedPod.tscn" id="13_5gwce"]
+[ext_resource type="PackedScene" uid="uid://8m122teels2l" path="res://features/game/world/rockModel.tscn" id="15_xrjv0"]
+[ext_resource type="PackedScene" uid="uid://cgr5ovd1pw0hb" path="res://features/mask/Mask.tscn" id="17_6f35u"]
+[ext_resource type="PackedScene" uid="uid://duwmeul7nddwf" path="res://features/dart/dartmask.glb" id="18_vjnr0"]
+[ext_resource type="PackedScene" uid="uid://b2f0h7uax1q3w" path="res://features/checkpoint/Checkpoint.tscn" id="20_v5olx"]
 
 [sub_resource type="Environment" id="Environment_i0iy7"]
 background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.708877, 0.965713, 0.595857, 1)
+ambient_light_energy = 0.2
 fog_enabled = true
+fog_mode = 1
 fog_light_color = Color(0.827451, 0.74902, 0.643137, 1)
 fog_light_energy = 0.9
 fog_sun_scatter = 0.5
-fog_density = 0.015
+fog_density = 1.0
 fog_height = 4.0
 fog_height_density = 0.03
 adjustment_enabled = true
@@ -31,23 +40,6 @@ adjustment_contrast = 1.08
 adjustment_saturation = 1.18
 
 [node name="Woodland" type="Node3D"]
-
-[node name="Dart" parent="." instance=ExtResource("2_xy2v0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.01709, -0.25, 3.78993)
-
-[node name="Player" parent="." instance=ExtResource("3_20e57")]
-transform = Transform3D(0.0998077, 0, 0, 0, 0.0998077, 0, 0, 0, 0.0998077, -9.34465, -0.25, 2.30563)
-
-[node name="RetroPost" type="CanvasLayer" parent="."]
-
-[node name="ColorRect" type="ColorRect" parent="RetroPost"]
-material = SubResource("ShaderMaterial_b3wio")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="World" type="Node3D" parent="."]
 
@@ -61,62 +53,837 @@ light_volumetric_fog_energy = 2.0
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("Environment_i0iy7")
 
-[node name="StaticBody3D" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(10, 0, 0, 0, 0.1, 0, 0, 0, 10, 0, -0.5, 0)
+[node name="BranchStarPos1" type="Node3D" parent="World"]
 
-[node name="StaticBody3D2" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2, 0, 0, 0, 10, 0, 0, 0, 2, 0, 23.3895, 0)
+[node name="Star" parent="World/BranchStarPos1" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -28.8824, 13, 22.5527)
 
-[node name="StaticBody3D4" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2.73189, 0, 0, 0, 3.15479, 0, 0, 0, 2.9266, 0, 6.94089, 0)
+[node name="Coin" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 13, 19)
 
-[node name="StaticBody3D5" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(1.2597, 3.6464, 0, -1.30903, 3.50901, 0, 0, 0, 1.50669, 8.1467, 46.7234, 0)
+[node name="Coin2" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 13, 22)
 
-[node name="StaticBody3D9" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(0.0701625, 1.06467, -0.729225, -0.637874, 1.41575, 0.18453, 0.521108, 1.58963, 0.324062, 10.0378, 46.3786, 6.48936)
+[node name="Coin3" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 13, 22)
 
-[node name="StaticBody3D3" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2.16627, 0, 0, 0, 0.919567, 0, 0, 0, 3.0173, -19.4106, 1.75302, 13.7552)
+[node name="Coin4" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 13, 25)
 
-[node name="StaticBody3D3" parent="World/StaticBody3D3" instance=ExtResource("1_o642k")]
-transform = Transform3D(0.350172, 0, 0, 0, 0.0806828, 0, 0, 0, 0.228762, -0.694089, -0.414202, -3.90781)
+[node name="Coin5" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 7.18804, 34)
 
-[node name="StaticBody3D4" parent="World/StaticBody3D3" instance=ExtResource("1_o642k")]
-transform = Transform3D(0.871512, 0, 0, 0, 0.0806828, 0, 0, 0, 0.228762, 9.5216, 20.6544, -2.33908)
+[node name="Coin6" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 9.18804, 34)
 
-[node name="StaticBody3D7" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(0.758568, 0, 0, 0, 0.0741932, 0, 0, 0, 0.690244, -20.9142, 1.37213, 1.96422)
+[node name="Coin7" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 11.188, 34)
 
-[node name="StaticBody3D6" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2.16627, 0, 0, 0, 0.919567, 0, 0, 0, 3.0173, -19.4106, 1.75302, 13.7552)
+[node name="Coin8" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 8, 28)
 
-[node name="StaticBody3D10" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2.16627, 0, 0, 0, 2.9146, 0, 0, 0, 4.64144, 21.0664, 6.82292, -19.3188)
+[node name="Coin9" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 10, 27)
 
-[node name="StaticBody3D11" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2.16627, 0, 0, 0, 2.9146, 0, 0, 0, 2.78106, 26.3832, 14.8122, -24.0406)
+[node name="Coin10" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 12, 25)
 
-[node name="StaticBody3D12" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(2.16627, 0, 0, 0, 2.9146, 0, 0, 0, 2.78106, -1.41249, -3.69711, -8.13527)
+[node name="Coin11" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 3, 22)
 
-[node name="StaticBody3D8" parent="World" instance=ExtResource("1_o642k")]
-transform = Transform3D(1.23787, 0, 0, 0, 0.919567, 0, 0, 0, 1.42498, -21.4887, 5.4026, 17.1543)
+[node name="Coin12" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 5, 22)
 
-[node name="Coin" parent="World" instance=ExtResource("5_gpxmh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3079, 4.05194, 8.63342)
+[node name="Coin13" parent="World/BranchStarPos1" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 7, 22)
 
-[node name="Coin2" parent="World" instance=ExtResource("5_gpxmh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3079, 4.05194, 12.9646)
+[node name="BouncePad" parent="World/BranchStarPos1" instance=ExtResource("9_cugst")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, -26, 6, 34)
 
-[node name="Coin3" parent="World" instance=ExtResource("5_gpxmh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3079, 4.05194, 17.3145)
+[node name="BouncePad2" parent="World/BranchStarPos1" instance=ExtResource("9_cugst")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, -21, 2, 37)
 
-[node name="Coin4" parent="World" instance=ExtResource("5_gpxmh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.37347, 20.9316, 6.49301)
+[node name="BouncePad3" parent="World/BranchStarPos1" instance=ExtResource("9_cugst")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, -21, 2, 22)
 
-[node name="Coin5" parent="World" instance=ExtResource("5_gpxmh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.609962, 20.9316, 6.49301)
+[node name="BreakableProp" parent="World/BranchStarPos1" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.5, 34)
 
-[node name="Coin6" parent="World" instance=ExtResource("5_gpxmh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.81872, 20.9316, 6.49301)
+[node name="BreakableProp2" parent="World/BranchStarPos1" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.5, 32)
+
+[node name="MovingPlatform" parent="World/BranchStarPos1" instance=ExtResource("5_flxib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5185, 6.87003, 28.2228)
+move_offset = Vector3(0, 4, -4)
+move_time = 8.0
+rotate_speed_deg = Vector3(0, 0, 0)
+
+[node name="Chaser" parent="World/BranchStarPos1" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2.5, 32)
+
+[node name="Chaser2" parent="World/BranchStarPos1" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2.5, 27)
+
+[node name="Chaser3" parent="World/BranchStarPos1" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 13.5, 27)
+
+[node name="Chaser4" parent="World/BranchStarPos1" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 13.5, 17)
+
+[node name="SeedJail" parent="World/BranchStarPos1" instance=ExtResource("12_jbels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0163, 14.0057, 22.498)
+script = null
+
+[node name="SeedSwitch" parent="World/BranchStarPos1" instance=ExtResource("10_vrnjc")]
+transform = Transform3D(-0.786978, 0.616981, -3.18266e-08, 6.56054e-09, -4.32163e-08, -1, -0.616981, -0.786978, 2.99625e-08, -34.2427, 14.0821, 31.4528)
+target_path = NodePath("../SeedJail")
+
+[node name="BranchStarPos2" type="Node3D" parent="World"]
+
+[node name="Star2" parent="World/BranchStarPos2" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 28, 20, 5)
+
+[node name="Coin10" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 10, 5)
+
+[node name="Coin11" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 10, 5)
+
+[node name="Coin12" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 10, 5)
+
+[node name="MovingPlatform" parent="World/BranchStarPos2" instance=ExtResource("5_flxib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6607, 9.55075, 12.1152)
+move_offset = Vector3(0, 0, 10)
+move_time = 10.0
+rotate_speed_deg = Vector3(0, 0, 0)
+
+[node name="BouncePad" parent="World/BranchStarPos2" instance=ExtResource("9_cugst")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 26.4093, -0.812498, 39.4137)
+
+[node name="WindColumn" parent="World/BranchStarPos2" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.673, 2.84375, 26.9232)
+lift_height = 7.0
+
+[node name="LeafRing" parent="World/BranchStarPos2" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 16, 15)
+
+[node name="WindColumn2" parent="World/BranchStarPos2" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.673, 2.84375, 32.9232)
+lift_height = 7.0
+
+[node name="SeedPod" parent="World/BranchStarPos2" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 10.5, 5)
+active_time = 10.0
+
+[node name="SeedPod3" parent="World/BranchStarPos2" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 16.5, 5)
+active_time = 10.0
+
+[node name="SeedPod4" parent="World/BranchStarPos2" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 16.5, 5)
+active_time = 10.0
+
+[node name="SeedPod2" parent="World/BranchStarPos2" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 10.5, 5)
+active_time = 10.0
+
+[node name="WindColumn3" parent="World/BranchStarPos2" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -0.821944, 33)
+
+[node name="BreakableProp" parent="World/BranchStarPos2" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.5, 28)
+
+[node name="BreakableProp2" parent="World/BranchStarPos2" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.5, 32)
+
+[node name="BreakableProp3" parent="World/BranchStarPos2" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.5, 30)
+
+[node name="Chaser" parent="World/BranchStarPos2" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 9.5, 25)
+
+[node name="Chaser2" parent="World/BranchStarPos2" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 9.5, 34)
+
+[node name="Coin" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 9, 21)
+
+[node name="Coin2" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 12, 21)
+
+[node name="Coin3" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 15, 21)
+
+[node name="Coin4" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 16, 15)
+
+[node name="Coin5" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 15, 10)
+
+[node name="Coin6" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 13, 10)
+
+[node name="Coin7" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 11, 10)
+
+[node name="Coin8" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -1, 33)
+
+[node name="Coin9" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1, 33)
+
+[node name="Coin13" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 3, 33)
+
+[node name="Coin14" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 27)
+
+[node name="Coin15" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5, 27)
+
+[node name="Coin16" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7, 27)
+
+[node name="Coin17" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 33)
+
+[node name="Coin18" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5, 33)
+
+[node name="Coin19" parent="World/BranchStarPos2" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7, 33)
+
+[node name="BreakableProp4" parent="World/BranchStarPos2" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 9.5, 27)
+
+[node name="BreakableProp5" parent="World/BranchStarPos2" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 9.5, 32)
+
+[node name="MovingPlatform2" parent="World/BranchStarPos2" instance=ExtResource("5_flxib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.7343, -0.5625, 40.4181)
+move_offset = Vector3(0, 10, 0)
+
+[node name="BranchStarPos3" type="Node3D" parent="World"]
+
+[node name="MovingPlatform" parent="World/BranchStarPos3" instance=ExtResource("5_flxib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 15.25, 12)
+move_offset = Vector3(0, 6, 0)
+move_time = 4.0
+rotate_speed_deg = Vector3(0, 0, 0)
+
+[node name="MovingPlatform2" parent="World/BranchStarPos3" instance=ExtResource("5_flxib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 18.25, 17)
+move_offset = Vector3(0, 6, 0)
+move_time = 4.0
+rotate_speed_deg = Vector3(0, 0, 0)
+
+[node name="MovingPlatform3" parent="World/BranchStarPos3" instance=ExtResource("5_flxib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 25.25, 13)
+move_offset = Vector3(0, -6, 0)
+move_time = 4.0
+rotate_speed_deg = Vector3(0, 0, 0)
+
+[node name="BreakableProp" parent="World/BranchStarPos3" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.21477, 17.9687, 3.50047)
+
+[node name="BreakableProp2" parent="World/BranchStarPos3" instance=ExtResource("5_u0aaw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.21477, 17.9687, 6.50047)
+
+[node name="Coin4" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.52976, 17.4687, 2.45485)
+
+[node name="Coin5" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.52976, 17.4687, 4.45485)
+
+[node name="Coin6" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.52976, 17.4687, 6.45485)
+
+[node name="Coin7" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.92325, 15.45, 12.1323)
+
+[node name="Coin8" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.92325, 17.45, 12.1323)
+
+[node name="Coin9" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.92325, 19.45, 12.1323)
+
+[node name="Coin10" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95436, 18.45, 17.0254)
+
+[node name="Coin11" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95436, 20.45, 17.0254)
+
+[node name="Coin12" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.95436, 22.45, 17.0254)
+
+[node name="Star" parent="World/BranchStarPos3" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.47246, 25.45, 13.0981)
+
+[node name="Coin" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 15, 12)
+
+[node name="Coin2" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 15, 12)
+
+[node name="Coin3" parent="World/BranchStarPos3" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 15, 12)
+
+[node name="BranchStarPos4" type="Node3D" parent="World"]
+
+[node name="Star" parent="World/BranchStarPos4" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -28, 12, -22)
+
+[node name="Coin" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 12, -26)
+
+[node name="Coin3" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 12, -26)
+
+[node name="Coin2" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 12, -26)
+
+[node name="Coin4" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 12, -27)
+
+[node name="Coin5" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 12, -27)
+
+[node name="Coin6" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 12, -27)
+
+[node name="Coin7" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 12, -28)
+
+[node name="Coin8" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 12, -28)
+
+[node name="Coin9" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 12, -28)
+
+[node name="Coin10" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 13, 15)
+
+[node name="Coin11" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 16, 15)
+
+[node name="Coin12" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 19, 15)
+
+[node name="Coin13" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 20, 9)
+
+[node name="Coin14" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 20, 3)
+
+[node name="Coin15" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 19, -3)
+
+[node name="Coin16" parent="World/BranchStarPos4" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 18, -9)
+
+[node name="LeafRing" parent="World/BranchStarPos4" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0181, 19, 13.421)
+boost_mode = 1
+
+[node name="LeafRing2" parent="World/BranchStarPos4" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0181, 20, 8.42102)
+boost_mode = 1
+
+[node name="LeafRing3" parent="World/BranchStarPos4" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0181, 20, 2.42102)
+boost_mode = 1
+
+[node name="LeafRing4" parent="World/BranchStarPos4" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0181, 19, -3.57898)
+boost_mode = 1
+
+[node name="LeafRing5" parent="World/BranchStarPos4" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0181, 18, -9.57898)
+boost_mode = 1
+
+[node name="StaticBody3D" parent="World/BranchStarPos4" instance=ExtResource("1_o642k")]
+transform = Transform3D(1, 0, 0, 0, 0.1, 0, 0, 0, 1, -27.9154, 11.485, -20.0504)
+
+[node name="BranchStarPos5" type="Node3D" parent="World"]
+
+[node name="Coin" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 12, -27)
+
+[node name="Coin11" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 16, -27)
+
+[node name="Coin2" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 12, -24)
+
+[node name="Coin3" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 12, -21)
+
+[node name="Coin12" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 16, -21)
+
+[node name="Star" parent="World/BranchStarPos5" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 33, 18, -28)
+
+[node name="Coin4" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 18, -22)
+
+[node name="Coin7" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 23, -22)
+
+[node name="Coin8" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 23, -22)
+
+[node name="Coin9" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 27, -22)
+
+[node name="Coin10" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 27, -22)
+
+[node name="Coin5" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 18, -22)
+
+[node name="Coin6" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 18, -22)
+
+[node name="LeafRing" parent="World/BranchStarPos5" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5701, 18, -5.07999)
+
+[node name="Coin13" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5701, 11, 0.920013)
+
+[node name="Coin14" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5701, 14, 0.920013)
+
+[node name="Coin15" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5701, 17, 0.920013)
+
+[node name="WindColumn" parent="World/BranchStarPos5" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 12, -27)
+
+[node name="WindColumn2" parent="World/BranchStarPos5" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 12, -21)
+
+[node name="SeedPod" parent="World/BranchStarPos5" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 17.5, -21)
+spawn_offset = Vector3(0, -1.2, 0)
+
+[node name="SeedPod2" parent="World/BranchStarPos5" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 17.5, -27)
+spawn_offset = Vector3(0, -1.2, 0)
+
+[node name="SeedJail" parent="World/BranchStarPos5" instance=ExtResource("12_jbels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0629, 19.3177, -28.0596)
+script = null
+
+[node name="WindColumn3" parent="World/BranchStarPos5" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0874, 18.2812, -21.9103)
+lift_height = 10.0
+
+[node name="WindColumn4" parent="World/BranchStarPos5" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0874, 18.2812, -21.9103)
+lift_height = 10.0
+
+[node name="SeedSwitch" parent="World/BranchStarPos5" instance=ExtResource("10_vrnjc")]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 32.373, 31.4812, -22.5064)
+target_path = NodePath("../SeedJail")
+
+[node name="Coin16" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 18, -28)
+
+[node name="Coin17" parent="World/BranchStarPos5" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 18, -28)
+
+[node name="TempPlatform" parent="World/BranchStarPos5" instance=ExtResource("12_2yl3l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4413, 22.2812, -19.4328)
+
+[node name="WindColumn5" parent="World/BranchStarPos5" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4768, 22.4812, -19.4893)
+lift_height = 8.0
+
+[node name="BranchStarPos6" type="Node3D" parent="World"]
+
+[node name="WindColumn" parent="World/BranchStarPos6" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.73665, 4.46875, 1.15903)
+lift_height = 6.0
+
+[node name="WindColumn2" parent="World/BranchStarPos6" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.45339, -0.8125, 4.92994)
+lift_height = 6.0
+
+[node name="TempPlatform" parent="World/BranchStarPos6" instance=ExtResource("12_2yl3l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.89449, 10.7298, 6.14139)
+
+[node name="Star" parent="World/BranchStarPos6" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 8, 11, 6)
+
+[node name="SeedJail" parent="World/BranchStarPos6" instance=ExtResource("12_jbels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.04368, 12.02, 6.04602)
+script = null
+
+[node name="SeedSwitch" parent="World/BranchStarPos6" instance=ExtResource("10_vrnjc")]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, -2.72093, 13.0303, 4.9601)
+target_path = NodePath("../SeedJail")
+
+[node name="Coin" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, 3)
+
+[node name="Coin2" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, 1)
+
+[node name="Coin3" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, 5)
+
+[node name="Coin4" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.74503, 4.46875, 1.1372)
+
+[node name="Coin5" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.74503, 6.46875, 1.1372)
+
+[node name="Coin6" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.74503, 9.46875, 1.1372)
+
+[node name="Coin7" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.48612, 11, 0.814899)
+
+[node name="Coin8" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.51388, 11, 0.814899)
+
+[node name="Coin9" parent="World/BranchStarPos6" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.48612, 11, 0.814899)
+
+[node name="SeedPod" parent="World/BranchStarPos6" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 11.5, 1)
+spawn_offset = Vector3(0, -1, 0)
+
+[node name="SeedPod4" parent="World/BranchStarPos6" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 11.5, 4)
+spawn_offset = Vector3(0, -1, 0)
+
+[node name="SeedPod2" parent="World/BranchStarPos6" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.477472, 11.5, 0.999998)
+spawn_offset = Vector3(0, -1, 0)
+
+[node name="SeedPod3" parent="World/BranchStarPos6" instance=ExtResource("13_5gwce")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 11.5, 0.999998)
+spawn_offset = Vector3(0, -1, 0)
+
+[node name="BranchStarPos7" type="Node3D" parent="World"]
+
+[node name="WindColumn" parent="World/BranchStarPos7" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6132, 17.4687, 2.46039)
+lift_height = 8.0
+
+[node name="WindColumn2" parent="World/BranchStarPos7" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6132, 17.4687, -6.53961)
+lift_height = 8.0
+
+[node name="LeafRing" parent="World/BranchStarPos7" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(0.756425, 0, 0.654081, 0, 1, 0, -0.654081, 0, 0.756425, -6.16837, 27.0239, 0.469246)
+
+[node name="LeafRing2" parent="World/BranchStarPos7" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(0.756425, 0, 0.654081, 0, 1, 0, -0.654081, 0, 0.756425, -10.0929, 27.0239, -4.0693)
+
+[node name="LeafRing3" parent="World/BranchStarPos7" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(0.756425, 0, 0.654081, 0, 1, 0, -0.654081, 0, 0.756425, -15.3255, 27.0239, -10.1207)
+
+[node name="LeafRing4" parent="World/BranchStarPos7" instance=ExtResource("11_l1cxm")]
+transform = Transform3D(0.756425, 0, 0.654081, 0, 1, 0, -0.654081, 0, 0.756425, -19.25, 27.0239, -14.6592)
+
+[node name="TreeModel2" parent="World/BranchStarPos7" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.5156, -1.57082, -7.06764)
+
+[node name="BouncePad" parent="World/BranchStarPos7" instance=ExtResource("9_cugst")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, -29.9087, 19.0937, -25.4486)
+
+[node name="BouncePad2" parent="World/BranchStarPos7" instance=ExtResource("9_cugst")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, -23.9087, 19.0937, -25.4486)
+
+[node name="WindColumn3" parent="World/BranchStarPos7" instance=ExtResource("8_crd1y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.0306, 19.0937, -25.3774)
+lift_height = 12.0
+
+[node name="Star" parent="World/BranchStarPos7" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -27, 31, -25)
+
+[node name="Coin" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 19, -26)
+
+[node name="Coin2" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 21, -26)
+
+[node name="Coin13" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 24, -26)
+
+[node name="Coin3" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 21, -26)
+
+[node name="Coin14" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 24, -26)
+
+[node name="Coin4" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 19, -26)
+
+[node name="Coin5" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6091, 17.1792, -6.63771)
+
+[node name="Coin6" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6091, 19.1792, -6.63771)
+
+[node name="Coin7" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6091, 21.1792, -6.63771)
+
+[node name="Coin8" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6091, 23.1792, -6.63771)
+
+[node name="Coin9" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6091, 25.1792, -6.63771)
+
+[node name="Coin10" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.60463, 19.4688, 2.49013)
+
+[node name="Coin11" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.60463, 21.4688, 2.49013)
+
+[node name="Coin12" parent="World/BranchStarPos7" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.60463, 23.4688, 2.49013)
+
+[node name="BranchEnvironment" type="Node3D" parent="World"]
+
+[node name="Coin13" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, 16)
+
+[node name="Coin14" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, 16)
+
+[node name="Coin15" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2, 16)
+
+[node name="Chaser" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 30)
+
+[node name="Chaser2" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.5, 25)
+
+[node name="Coin" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 26)
+
+[node name="Coin2" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 28)
+
+[node name="Coin3" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 31)
+
+[node name="TreeModel3" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(0.847866, 0.00151731, -1.47347, 7.45058e-09, 1.7, 0.00175056, 1.47347, -0.000873096, 0.847866, -13.5156, -1.57082, -29.92)
+
+[node name="TreeModel4" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(-0.752264, 0.00196358, -2.06739, 0.00173321, 2.2, 0.00145887, 2.06739, -0.00112989, -0.752265, -0.903218, -1.58302, -31.7722)
+
+[node name="TreeModel5" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(-1.96027, 0.00196358, 0.998676, 0.0012367, 2.2, -0.00189812, -0.998677, -0.00112989, -1.96027, -8.15518, -1.53999, 39.4179)
+
+[node name="TreeModel6" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(-1.33448, 0.00142806, -0.882703, 0.00164442, 1.6, 0.000102472, 0.882703, -0.00082174, -1.33448, 16.4492, -1.56063, 41.9839)
+
+[node name="TreeModel2" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(0.30029, 0, -0.953848, 0, 1, 0, 0.953848, 0, 0.30029, 33.4801, 8.9375, 36.1981)
+
+[node name="TreeModel7" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(1.2634, 0, -0.669867, 0, 1.43, 0, 0.669867, 0, 1.2634, 34.598, 10.1562, 2.4051)
+
+[node name="TreeModel8" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(1.27106, 0, -0.27277, 0, 1.3, 0, 0.27277, 0, 1.27106, 14.3288, -0.8125, -27.046)
+
+[node name="TreeModel9" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(-0.455283, 0, 2.55983, 0, 2.6, 0, -2.55983, 0, -0.455283, 6.00114, -0.8125, -22.3435)
+
+[node name="TreeModel10" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(0.694508, 0, -0.719485, 0, 1, 0, 0.719485, 0, 0.694508, -31.7187, -0.812498, 9.35478)
+
+[node name="TreeModel11" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(0.285697, 0, 0.527615, 0, 0.6, 0, -0.527615, 0, 0.285697, -31.0807, -0.812498, -2.65342)
+
+[node name="TreeModel12" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(-0.356209, 0, 0.350878, 0, 0.5, 0, -0.350878, 0, -0.356209, -30.6743, -0.812498, -6.58432)
+
+[node name="TreeModel13" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(0.387237, 0, 0.700034, 0, 0.8, 0, -0.700034, 0, 0.387237, -30.6632, -0.812498, -10.4986)
+
+[node name="TreeModel14" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(-0.13964, 0, -0.990202, 0, 1, 0, 0.990202, 0, -0.13964, -33.9738, 13, 16.3339)
+
+[node name="TreeModel15" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.1309, 18.2812, -29.9663)
+
+[node name="TreeModel16" parent="World/BranchEnvironment" instance=ExtResource("11_3tbxs")]
+transform = Transform3D(0.768272, 0, 0.640123, 0, 1, 0, -0.640123, 0, 0.768272, -26.7187, 19.0937, -31.9401)
+
+[node name="RockModel" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -33.7565, 13, 19.9632)
+
+[node name="RockModel2" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.41318, 0, -1.41525, 0, 2, 0, 1.41525, 0, 1.41318, -33.3424, 13, 17.9632)
+
+[node name="RockModel3" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(6.02933, 0, -5.25805, 0, 10, 0, 5.25805, 0, 6.02933, 24.7614, -0.812498, 18.1893)
+
+[node name="RockModel4" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(5.4185, 0, 5.88556, 0, 10, 0, -5.88556, 0, 5.4185, 30.4776, -0.812498, -10.6135)
+
+[node name="RockModel5" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(-6.4399, 0, 4.74634, 0, 10, 0, -4.74634, 0, -6.4399, -18.8525, -0.812498, -27.1768)
+
+[node name="RockModel6" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(-5.26624, 0, -2.87519, 0, 6, 0, 2.87519, 0, -5.26624, -30.1168, -0.812498, -17.5419)
+
+[node name="RockModel7" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(2.06766, 0, -5.63248, 0, 6, 0, 5.63248, 0, 2.06766, -32.3484, -0.812498, 5.84953)
+
+[node name="RockModel8" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(-5.66498, 0, -6.99342, 0, 9, 0, 6.99342, 0, -5.66498, -19.0388, -0.812498, 18.1983)
+
+[node name="RockModel9" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(11.4892, 0, 3.46377, 0, 12, 0, -3.46377, 0, 11.4892, -4.33404, -0.812498, 37.5121)
+
+[node name="RockModel10" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.61994, 0, 1.17294, 0, 2, 0, -1.17294, 0, 1.61994, 34.1291, 8.9375, 21.6741)
+
+[node name="RockModel11" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.83056, 0, 2.37677, 0, 3, 0, -2.37677, 0, 1.83056, -30.5529, 2.03125, 36.5496)
+
+[node name="RockModel12" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.63746, 0, 1.14835, 0, 2, 0, -1.14835, 0, 1.63746, 34.8196, 10.1562, 6.29175)
+
+[node name="RockModel13" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.48146, 0, 2.60869, 0, 3, 0, -2.60869, 0, 1.48146, 26.6905, 11.7812, -30.8699)
+
+[node name="RockModel14" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.2587, 0, -1.55425, 0, 2, 0, 1.55425, 0, 1.2587, 35.0862, 11.7812, -16.8278)
+
+[node name="RockModel15" parent="World/BranchEnvironment" instance=ExtResource("15_xrjv0")]
+transform = Transform3D(1.44205, 0, 1.38582, 0, 2, 0, -1.38582, 0, 1.44205, -31.9701, 19.0937, -22.3768)
+
+[node name="Chaser3" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.4518, 0.5, 5.67703)
+
+[node name="Chaser4" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8752, 0.500001, -2.98507)
+
+[node name="Chaser5" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3051, -0.312501, -20.7725)
+
+[node name="Chaser6" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.77393, -0.312501, -22.2211)
+
+[node name="Chaser7" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.52628, -0.312501, -18.1441)
+
+[node name="Chaser8" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.1471, -0.3125, -9.37254)
+
+[node name="Chaser9" parent="World/BranchEnvironment" instance=ExtResource("12_375dv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9292, -0.3125, -4.28166)
+
+[node name="Coin4" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.852, -4.76837e-07, 5.91117)
+
+[node name="Coin5" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.4113, 9.53674e-07, 0.24745)
+
+[node name="Coin6" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.9605, -4.76837e-07, 1.59766)
+
+[node name="Coin7" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.56168, 2.1125, -22.9735)
+
+[node name="Coin8" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15006, 2.1125, -20.9735)
+
+[node name="Coin9" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.46871, 0.325, -29.0211)
+
+[node name="Coin10" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.46871, 0.325, -27.0211)
+
+[node name="Coin11" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.70907, 2.84375, -5.57939)
+
+[node name="Coin12" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.70907, 2.84375, -9.57939)
+
+[node name="Coin16" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.70907, 2.84375, -9.57939)
+
+[node name="Coin17" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.70907, 2.84375, -5.57939)
+
+[node name="Star2" parent="World/BranchEnvironment" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -21.7306, -4.76837e-07, 2.14277)
+
+[node name="Star3" parent="World/BranchEnvironment" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 33.1024, 4.1875, -10.2344)
+
+[node name="Coin18" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.9392, -0.8125, -10.6474)
+
+[node name="Coin19" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.9392, -0.8125, -7.64739)
+
+[node name="Coin20" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.9392, -0.8125, -4.64739)
+
+[node name="Coin21" parent="World/BranchEnvironment" instance=ExtResource("5_gpxmh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.9392, -0.8125, -1.64739)
+
+[node name="Star" parent="World/BranchEnvironment" instance=ExtResource("6_8j4uf")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -18.7509, 4.1875, -29.4299)
+
+[node name="Mask2" parent="World/BranchEnvironment" instance=ExtResource("17_6f35u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.7277, 13.8125, 14.8325)
+model_scene = ExtResource("18_vjnr0")
+
+[node name="Mask3" parent="World/BranchEnvironment" instance=ExtResource("17_6f35u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.8547, 13.2812, -16.2177)
+model_scene = ExtResource("18_vjnr0")
+
+[node name="Mask4" parent="World/BranchEnvironment" instance=ExtResource("17_6f35u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1706, 11.6562, 6.69277)
+model_scene = ExtResource("18_vjnr0")
+
+[node name="Mask" parent="World/BranchEnvironment" instance=ExtResource("17_6f35u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.48578, 0.0760102, 35.8648)
+model_scene = ExtResource("18_vjnr0")
+
+[node name="Treemodel4" parent="World" instance=ExtResource("11_ynsna")]
+transform = Transform3D(0.276272, 0, 6.49413, 0, 6.5, 0, -6.49413, 0, 0.276272, 2.22909, 0, 6.03563)
+
+[node name="cube81" parent="World/Treemodel4/blockbench_export/Node/model/walls" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0625, -0.242462, 2.98023e-08)
+
+[node name="cube82" parent="World/Treemodel4/blockbench_export/Node/model/walls" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0625, -0.316235, 0)
+
+[node name="cube83" parent="World/Treemodel4/blockbench_export/Node/model/walls" index="2"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.125, -0.318856, 5.3125)
+
+[node name="cube84" parent="World/Treemodel4/blockbench_export/Node/model/walls" index="3"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.125, -0.193294, -5.6875)
+
+[node name="Game" parent="." instance=ExtResource("12_43h7l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2342, 1.16437, 10.3212)
+
+[node name="Checkpoint" parent="." instance=ExtResource("20_v5olx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8177, -0.812503, 20.9698)
+
+[node name="Checkpoint2" parent="." instance=ExtResource("20_v5olx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.755, 13, 16.4967)
+
+[node name="Checkpoint3" parent="." instance=ExtResource("20_v5olx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.43498, 17.4688, 5.37176)
+
+[node name="Checkpoint4" parent="." instance=ExtResource("20_v5olx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4867, 11.7813, -16.3197)
+
+[editable path="World/Treemodel4"]
+[editable path="World/Treemodel4/blockbench_export"]

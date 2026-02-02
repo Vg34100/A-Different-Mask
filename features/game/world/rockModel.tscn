@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://8m122teels2l"]
+
+[ext_resource type="PackedScene" uid="uid://cgslk5jeoowsj" path="res://features/game/world/rock.glb" id="1_ag7yc"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_j3snb"]
+data = PackedVector3Array(0.0625, 0.3125, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0, 0.4375, 0.0625, 0, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0, -0.0625, -0.375, 0.3125, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0, -0.0625, -0.375, 0, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0, 0.4375, -0.375, 0.3125, -0.0625, 0.0625, 0.3125, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0.3125, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0.3125, 0.4375, -0.375, 0, 0.4375, 0.0625, 0, 0.4375, -0.375, 0, -0.0625, -0.375, 0, -0.0625, 0.0625, 0, 0.4375, 0.0625, 0, -0.0625, -0.375, 0.3125, 0.4375, 0.0625, 0.3125, 0.4375, -0.375, 0, 0.4375, -0.375, 0, 0.4375, 0.0625, 0.3125, 0.4375, 0.0625, 0, 0.4375, 0.0625, 0.3125, -0.0625, -0.375, 0.3125, -0.0625, 0.0625, 0, -0.0625, 0.0625, 0, -0.0625, -0.375, 0.3125, -0.0625, -0.375, 0, -0.0625)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_oxdu7"]
+data = PackedVector3Array(0.0625, 0.3125, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0, 0.4375, 0.0625, 0, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0, -0.0625, -0.375, 0.3125, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0, -0.0625, -0.375, 0, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0, 0.4375, -0.375, 0.3125, -0.0625, 0.0625, 0.3125, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0.3125, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0.3125, 0.4375, -0.375, 0, 0.4375, 0.0625, 0, 0.4375, -0.375, 0, -0.0625, -0.375, 0, -0.0625, 0.0625, 0, 0.4375, 0.0625, 0, -0.0625, -0.375, 0.3125, 0.4375, 0.0625, 0.3125, 0.4375, -0.375, 0, 0.4375, -0.375, 0, 0.4375, 0.0625, 0.3125, 0.4375, 0.0625, 0, 0.4375, 0.0625, 0.3125, -0.0625, -0.375, 0.3125, -0.0625, 0.0625, 0, -0.0625, 0.0625, 0, -0.0625, -0.375, 0.3125, -0.0625, -0.375, 0, -0.0625)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_yxr5t"]
+data = PackedVector3Array(0.0625, 0.3125, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, -0.25, 0.4375, 0.0625, -0.25, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, -0.25, -0.0625, -0.375, 0.3125, -0.0625, -0.375, 0.3125, 0.4375, -0.375, -0.25, -0.0625, -0.375, -0.25, -0.0625, -0.375, 0.3125, 0.4375, -0.375, -0.25, 0.4375, -0.375, 0.3125, -0.0625, 0.0625, 0.3125, -0.0625, -0.375, 0.3125, 0.4375, -0.375, 0.3125, 0.4375, 0.0625, 0.3125, -0.0625, 0.0625, 0.3125, 0.4375, -0.375, -0.25, 0.4375, 0.0625, -0.25, 0.4375, -0.375, -0.25, -0.0625, -0.375, -0.25, -0.0625, 0.0625, -0.25, 0.4375, 0.0625, -0.25, -0.0625, -0.375, 0.3125, 0.4375, 0.0625, 0.3125, 0.4375, -0.375, -0.25, 0.4375, -0.375, -0.25, 0.4375, 0.0625, 0.3125, 0.4375, 0.0625, -0.25, 0.4375, 0.0625, 0.3125, -0.0625, -0.375, 0.3125, -0.0625, 0.0625, -0.25, -0.0625, 0.0625, -0.25, -0.0625, -0.375, 0.3125, -0.0625, -0.375, -0.25, -0.0625)
+
+[node name="RockModel" type="StaticBody3D"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+
+[node name="blockbench_export" parent="." instance=ExtResource("1_ag7yc")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="blockbench_export/Node/rock/cube" index="0"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="blockbench_export/Node/rock/cube/StaticBody3D"]
+shape = SubResource("ConcavePolygonShape3D_j3snb")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="blockbench_export/Node/rock/cube2" index="0"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="blockbench_export/Node/rock/cube2/StaticBody3D"]
+shape = SubResource("ConcavePolygonShape3D_oxdu7")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="blockbench_export/Node/rock/cube3" index="0"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="blockbench_export/Node/rock/cube3/StaticBody3D"]
+shape = SubResource("ConcavePolygonShape3D_yxr5t")
+
+[editable path="blockbench_export"]

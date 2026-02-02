@@ -1,10 +1,14 @@
-[gd_scene load_steps=6 format=3 uid="uid://bghx141bjcy4"]
+[gd_scene load_steps=7 format=3 uid="uid://bghx141bjcy4"]
 
 [ext_resource type="Script" path="res://features/enemies/Chaser.gd" id="1_chaser"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_enemy"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wx6ol"]
+albedo_color = Color(1, 0, 0, 1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_enemy"]
+material = SubResource("StandardMaterial3D_wx6ol")
 size = Vector3(0.8, 0.8, 0.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_37f8h"]
@@ -14,6 +18,7 @@ size = Vector3(1.2, 1, 1.2)
 size = Vector3(0.6, 0.2, 0.6)
 
 [node name="Chaser" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 script = ExtResource("1_chaser")
 move_speed = null
 accel = null
